@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV</title>
+    <meta name="description" content="CV chuyên nghiệp">
+
+    <!-- Google Fonts: 8 premium Vietnamese fonts for customization -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <!-- CORS/Error Alert Overlay -->
+    <div id="error-overlay" class="error-overlay hidden">
+        <div class="error-card">
+            <i class="fa-solid fa-triangle-exclamation error-icon"></i>
+            <h2>Không thể tải dữ liệu CV</h2>
+            <p>Trình duyệt đã chặn việc đọc file JSON nội bộ do cơ chế bảo mật CORS khi mở file HTML trực tiếp (đường
+                dẫn <code>file:///</code>).</p>
+            <div class="solution-box">
+                <strong>Cách khắc phục dễ dàng:</strong>
+                <ul>
+                    <li>Mở thư mục này bằng <strong>VS Code</strong> và nhấn <strong>Go Live</strong> (Live Server).
+                    </li>
+                    <li>Hoặc chạy lệnh sau tại thư mục này để mở server local:
+                        <br><code>python -m http.server 8000</code> rồi truy cập <code>http://localhost:8000</code>.
+                    </li>
+                </ul>
+            </div>
+            <button onclick="document.getElementById('error-overlay').classList.add('hidden')"
+                class="btn btn-secondary">Đóng thông báo</button>
+        </div>
+    </div>
+
+    <!-- CV Main Page Container -->
+    <main class="cv-page" id="cv-capture">
+
+        <!-- Header Section -->
+        <header class="cv-header">
+            <div class="header-info">
+                <h1 id="cv-name" class="skeleton-text skeleton-title"></h1>
+                <p id="cv-title" class="cv-subtitle skeleton-text skeleton-subtitle"></p>
+                <div class="header-divider"></div>
+                <p id="cv-summary" class="cv-summary-text skeleton-text skeleton-body"></p>
+            </div>
+            <div class="header-avatar-container">
+                <img id="cv-avatar" src="" alt="Avatar" class="cv-avatar skeleton-image">
+            </div>
+        </header>
+
+        <!-- Dynamic Layout Grid -->
+        <div class="cv-content-grid">
+
+            <!-- Left Column: Dynamic Sections -->
+            <section class="cv-column-left" id="cv-col-left">
+                <div class="skeleton-block"></div>
+                <div class="skeleton-block"></div>
+            </section>
+
+            <!-- Column Resizer Bar (for split layouts) -->
+            <div id="cv-col-resizer" class="cv-col-resizer"></div>
+
+            <!-- Right Column: Dynamic Sections -->
+            <aside class="cv-column-right" id="cv-col-right">
+                <div class="skeleton-block"></div>
+                <div class="skeleton-block"></div>
+            </aside>
+
+        </div>
+
+    </main>
+
+    <!-- Settings Control Panel (Sidebar) -->
+    <aside class="cv-control-panel">
+        <div class="panel-header">
+            <h2><i class="fa-solid fa-sliders"></i> Thiết lập CV</h2>
+        </div>
+
+        <!-- Print Button -->
+        <div class="panel-section">
+            <button id="print-btn" class="btn btn-primary btn-full" onclick="window.print()">
+                <i class="fa-solid fa-print"></i> In CV / Lưu PDF (A4)
+            </button>
+        </div>
+
+        <!-- Color Themes Selector -->
+        <div class="panel-section">
+            <h3><i class="fa-solid fa-palette"></i> Màu sắc giao diện</h3>
+            <div id="panel-themes-grid" class="panel-colors-grid">
+                <!-- Dynamically loaded theme dots -->
+            </div>
+            
+            <!-- Custom Color Picker -->
+            <div style="margin-top: 14px; display: flex; align-items: center; justify-content: space-between; background-color: var(--bg-screen); padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-color);">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <label for="custom-color-picker" style="font-size: 11px; font-weight: 600; color: var(--text-dark); cursor: pointer;">Tùy chọn màu:</label>
+                    <input type="color" id="custom-color-picker" value="#B07060" style="border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; width: 42px; height: 24px; padding: 0; background: none;">
+                </div>
+                <span id="val-custom-color" style="font-size: 11px; font-weight: 700; color: var(--primary-accent); font-family: monospace;">#B07060</span>
+            </div>
+        </div>
+
+        <!-- Layout Selector -->
+        <div class="panel-section">
+            <h3><i class="fa-solid fa-table-columns"></i> Bố cục trang</h3>
+            <select id="panel-layout-select" class="panel-select">
+                <!-- Dynamically loaded layout options -->
+            </select>
+        </div>
+
+        <!-- Section Management -->
+        <div class="panel-section">
+            <h3><i class="fa-solid fa-list-check"></i> Quản lý các mục</h3>
+            <div id="panel-sections-list" class="panel-sections-list">
+                <!-- Dynamic section list items will be injected here -->
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;">
+                <button id="reset-layout-btn" class="btn btn-secondary btn-full" style="font-size: 11px; padding: 6px 12px; border-radius: 6px;">
+                    <i class="fa-solid fa-rotate-left"></i> Đặt lại
+                </button>
+                <button id="export-json-btn" class="btn btn-primary btn-full" style="font-size: 11px; padding: 6px 12px; border-radius: 6px;">
+                    <i class="fa-solid fa-download"></i> Tải JSON
+                </button>
+            </div>
+        </div>
+
+        <!-- Avatar Settings -->
+        <div class="panel-section">
+            <h3><i class="fa-solid fa-user-gear"></i> Ảnh đại diện</h3>
+            <div class="form-group">
+                <label for="panel-avatar-shape">Kiểu dáng ảnh</label>
+                <select id="panel-avatar-shape" class="panel-select">
+                    <option value="circle">Hình tròn</option>
+                    <option value="square">Hình vuông bo góc</option>
+                    <option value="diamond">Hình kim cương</option>
+                    <option value="hexagon">Hình lục giác</option>
+                </select>
+            </div>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Kích thước ảnh</span>
+                    <span id="val-avatar-size">85px</span>
+                </div>
+                <input type="range" id="slider-avatar-size" min="60" max="150" value="85" class="panel-slider">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Căn chỉnh ngang (X)</span>
+                    <span id="val-avatar-pos-x">50%</span>
+                </div>
+                <input type="range" id="slider-avatar-pos-x" min="0" max="100" value="50" class="panel-slider">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Căn chỉnh dọc (Y)</span>
+                    <span id="val-avatar-pos-y">50%</span>
+                </div>
+                <input type="range" id="slider-avatar-pos-y" min="0" max="100" value="50" class="panel-slider">
+            </div>
+        </div>
+
+        <!-- Font Family Selector -->
+        <div class="panel-section">
+            <h3><i class="fa-solid fa-font"></i> Font chữ</h3>
+            <div class="form-group">
+                <label for="panel-font-heading">Font tiêu đề</label>
+                <select id="panel-font-heading" class="panel-select">
+                    <!-- Fonts loaded dynamically -->
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="panel-font-body">Font nội dung</label>
+                <select id="panel-font-body" class="panel-select">
+                    <!-- Fonts loaded dynamically -->
+                </select>
+            </div>
+        </div>
+
+        <!-- Font Size Sliders -->
+        <div class="panel-section">
+            <h3><i class="fa-solid fa-text-height"></i> Cỡ chữ (px)</h3>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Họ tên</span>
+                    <span id="val-size-name">26px</span>
+                </div>
+                <input type="range" id="slider-size-name" min="20" max="36" value="26" class="panel-slider">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Chức danh</span>
+                    <span id="val-size-title">11px</span>
+                </div>
+                <input type="range" id="slider-size-title" min="10" max="18" value="13" class="panel-slider">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Tiêu đề mục</span>
+                    <span id="val-size-section">14px</span>
+                </div>
+                <input type="range" id="slider-size-section" min="11" max="20" value="14" class="panel-slider">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Nội dung</span>
+                    <span id="val-size-body">12px</span>
+                </div>
+                <input type="range" id="slider-size-body" min="10" max="16" value="12" class="panel-slider">
+            </div>
+        </div>
+
+        <!-- Spacing Sliders -->
+        <div class="panel-section">
+            <h3><i class="fa-solid fa-arrows-up-down"></i> Giãn dòng & Giãn cách</h3>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Giãn dòng (Line height)</span>
+                    <span id="val-spacing-line">1.4</span>
+                </div>
+                <input type="range" id="slider-spacing-line" min="1.15" max="2.2" step="0.05" value="1.4" class="panel-slider">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Giãn cách mục (Timeline/List)</span>
+                    <span id="val-spacing-item">10px</span>
+                </div>
+                <input type="range" id="slider-spacing-item" min="4" max="24" value="10" class="panel-slider">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Giãn cách phần (Sections)</span>
+                    <span id="val-spacing-section">10px</span>
+                </div>
+                <input type="range" id="slider-spacing-section" min="4" max="30" value="10" class="panel-slider">
+            </div>
+        </div>
+    </aside>
+
+    <!-- Section Settings Modal -->
+    <div id="section-settings-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-gear"></i> Thiết lập mục</h2>
+                <button id="close-modal-btn" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="setting-section-id">
+                
+                <div class="form-group">
+                    <label for="setting-section-title">Tiêu đề hiển thị</label>
+                    <input type="text" id="setting-section-title" class="panel-select" style="cursor: text;">
+                </div>
+                
+                <div class="form-group">
+                    <label for="setting-section-icon">Biểu tượng (Icon)</label>
+                    <select id="setting-section-icon" class="panel-select">
+                        <option value="fa-briefcase">Cặp tài liệu (Kinh nghiệm)</option>
+                        <option value="fa-graduation-cap">Mũ tốt nghiệp (Học vấn)</option>
+                        <option value="fa-award">Cúp/Huy hiệu (Thành tích)</option>
+                        <option value="fa-language">Quả cầu (Ngoại ngữ)</option>
+                        <option value="fa-address-book">Sổ địa chỉ (Liên hệ)</option>
+                        <option value="fa-microscope">Kính hiển vi (Kỹ năng chuyên môn)</option>
+                        <option value="fa-users-gear">Nhóm người (Kỹ năng mềm)</option>
+                        <option value="fa-certificate">Chứng chỉ (Chứng chỉ)</option>
+                        <option value="fa-star">Ngôi sao</option>
+                        <option value="fa-heart">Trái tim</option>
+                        <option value="fa-folder-open">Thư mục dự án</option>
+                        <option value="fa-gears">Bánh răng</option>
+                        <option value="fa-circle-info">Thông tin</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="setting-section-display">Kiểu hiển thị</label>
+                    <select id="setting-section-display" class="panel-select">
+                        <!-- Options populated dynamically depending on section data type -->
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="setting-section-col">Cột hiển thị</label>
+                    <select id="setting-section-col" class="panel-select">
+                        <option value="left">Cột trái (Nội dung chính)</option>
+                        <option value="right">Cột phải (Nội dung phụ)</option>
+                    </select>
+                </div>
+                
+                <!-- Custom Progress Sliders / Units -->
+                <div id="progress-customizer-container" class="hidden" style="margin-top: 16px; border-top: 1px solid var(--border-color); padding-top: 14px;">
+                    <h4 style="font-size: 11px; font-weight: 700; margin-bottom: 10px; color: var(--text-dark); display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.5px;">
+                        <i class="fa-solid fa-sliders" style="color: var(--primary-accent);"></i> Tùy chỉnh mức độ & Đơn vị đo lường
+                    </h4>
+                    <div id="progress-customizer-list" style="display: flex; flex-direction: column; gap: 12px; max-height: 200px; overflow-y: auto; padding-right: 4px;">
+                        <!-- Sliders generated dynamically in JS -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="save-section-settings" class="btn btn-primary btn-full">Áp dụng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="script.js"></script>
+</body>
+
+</html>
