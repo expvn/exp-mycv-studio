@@ -2,6 +2,8 @@ import { CVContent } from '../../types/cv';
 import { CVProject, BlockNode, PageDimensions, FlowPreset, LayoutMode, CVTheme, BlockStyle } from '../../types/canvas';
 import { eventBus } from './EventBus';
 import { INITIAL_PROJECT, SAMPLE_CV_CONTENT } from '../../data/sampleCV';
+import { t } from '../i18n/I18nManager';
+import { ElementFactory } from '../elements/ElementFactory';
 
 export class StateManager {
   private static instance: StateManager;
@@ -19,6 +21,19 @@ export class StateManager {
     this.project = JSON.parse(JSON.stringify(INITIAL_PROJECT));
     this.content = JSON.parse(JSON.stringify(SAMPLE_CV_CONTENT));
     this.loadFromLocalStorage();
+
+    eventBus.on('i18n:language-changed', () => {
+      let changed = false;
+      this.project.blocks.forEach((b) => {
+        if (ElementFactory.isDefaultTitleForType(b.type, b.title)) {
+          b.title = ElementFactory.getDefaultTitle(b.type);
+          changed = true;
+        }
+      });
+      if (changed) {
+        this.saveToLocalStorage();
+      }
+    });
   }
 
   public static getInstance(): StateManager {
@@ -113,7 +128,7 @@ export class StateManager {
     eventBus.emit('history:can-undo-changed', { canUndo: false });
     eventBus.emit('history:can-redo-changed', { canRedo: false });
     eventBus.emit('ui:notification', {
-      message: `Đã tạo dự án CV mới: "${this.project.name}" thành công!`,
+      message: t('state.newProjectCreated', { name: this.project.name }),
       type: 'success',
     });
   }
@@ -320,7 +335,21 @@ export class StateManager {
       const savedProj = localStorage.getItem('mycv_studio_project_v1');
       const savedCont = localStorage.getItem('mycv_studio_content_v1');
       if (savedProj) {
-        this.project = JSON.parse(savedProj);
+        const parsedProj = JSON.parse(savedProj);
+        const parsedCont = savedCont ? JSON.parse(savedCont) : null;
+
+        // Upgrade legacy stock sample project (pre-v1.8 Vietnamese demo) to new English default
+        const isUntouchedLegacyDemo =
+          parsedProj?.id === 'project-default' &&
+          parsedProj?.name === 'CV_Chuyen_Nghiep_Nguyen_Hoang_Long' &&
+          parsedCont?.personal?.fullName === 'NGUYỄN HOÀNG LONG';
+
+        if (isUntouchedLegacyDemo) {
+          this.saveToLocalStorage();
+          return;
+        }
+
+        this.project = parsedProj;
       }
       if (savedCont) {
         this.content = JSON.parse(savedCont);

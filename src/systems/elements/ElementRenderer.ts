@@ -24,6 +24,7 @@ import { stateManager } from '../core/StateManager';
 import { eventBus } from '../core/EventBus';
 import { FlowDragDropManager } from '../layout/FlowDragDropManager';
 import { MarkdownParser } from '../../utils/markdownParser';
+import { t } from '../i18n/I18nManager';
 
 export class ElementRenderer {
   public static renderBlock(block: BlockNode, content: CVContent, isSelected: boolean): HTMLElement {
@@ -76,14 +77,14 @@ export class ElementRenderer {
     // Block header bar (only in editor mode when selected or hovered)
     const handleBar = document.createElement('div');
     handleBar.className = 'block-drag-handle';
-    handleBar.title = `Kéo để di chuyển hoặc sắp xếp: ${block.title}`;
+    handleBar.title = t('canvas.dragHandleTitle', { title: block.title });
     handleBar.innerHTML = `
       <div class="drag-indicator"><i class="fa-solid fa-grip-vertical"></i></div>
       <span class="block-title-tag">${block.title}</span>
-      <span class="block-drag-hint"><i class="fa-solid fa-arrows-up-down-left-right"></i> Kéo đổi vị trí</span>
+      <span class="block-drag-hint"><i class="fa-solid fa-arrows-up-down-left-right"></i> ${t('canvas.dragHint')}</span>
       <div class="block-quick-actions">
-        <button class="btn-block-action btn-edit-section" title="Mở biểu mẫu chỉnh sửa"><i class="fa-solid fa-pen-to-square"></i></button>
-        <button class="btn-block-action btn-delete-section" title="Xóa khối"><i class="fa-solid fa-trash-can"></i></button>
+        <button class="btn-block-action btn-edit-section" title="${t('canvas.editSectionTooltip')}"><i class="fa-solid fa-pen-to-square"></i></button>
+        <button class="btn-block-action btn-delete-section" title="${t('canvas.deleteSectionTooltip')}"><i class="fa-solid fa-trash-can"></i></button>
       </div>
     `;
 
@@ -94,7 +95,7 @@ export class ElementRenderer {
 
     handleBar.querySelector('.btn-delete-section')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (confirm(`Bạn có chắc muốn xóa khối "${block.title}"?`)) {
+      if (confirm(t('canvas.deleteBlockConfirm', { title: block.title }))) {
         stateManager.removeBlock(block.id);
       }
     });
@@ -209,7 +210,7 @@ export class ElementRenderer {
     return `
       <div class="section-title-wrap">
         <h3 class="section-title">
-          <span class="section-title-grip" title="Kéo để sắp xếp lại vị trí khối này"><i class="fa-solid fa-grip-vertical"></i></span>
+          <span class="section-title-grip" title="${t('canvas.gripTooltip')}"><i class="fa-solid fa-grip-vertical"></i></span>
           <i class="fa-solid ${icon}"></i>
           <span contenteditable="true" spellcheck="false" class="editable-section-title">${title}</span>
         </h3>
@@ -230,7 +231,7 @@ export class ElementRenderer {
     const avatarHtml = `
       <div class="header-avatar-container ${avatarShapeClass} ${borderStyle} ${shadowStyle}" style="width: ${p.avatarSize}px; height: ${p.avatarSize}px;">
         <img class="cv-avatar-img" crossorigin="anonymous" src="${p.avatarUrl}" alt="${p.fullName}" style="object-position: ${p.avatarPosX}% ${p.avatarPosY}%;">
-        <div class="avatar-hover-overlay" title="Nhấp để thay đổi ảnh đại diện">
+        <div class="avatar-hover-overlay" title="${t('canvas.avatarHoverTooltip')}">
           <i class="fa-solid fa-camera"></i>
         </div>
       </div>
@@ -333,6 +334,14 @@ export class ElementRenderer {
     return wrap;
   }
 
+  private static getLocalizedSkillLevel(level: number, customLevel?: string): string {
+    if (customLevel) return customLevel;
+    if (level >= 90) return t('canvas.skillLevelExcellent');
+    if (level >= 75) return t('canvas.skillLevelProficient');
+    if (level >= 50) return t('canvas.skillLevelFair');
+    return t('canvas.skillLevelBasic');
+  }
+
   // --- 3. EXPERIENCE COMPONENT ---
   private static renderExperience(block: BlockNode, items: ExperienceItem[]): HTMLElement {
     const wrap = document.createElement('div');
@@ -348,7 +357,7 @@ export class ElementRenderer {
       itemEl.className = `exp-item exp-item-${mode}`;
 
       const delBtn = `
-        <button class="canvas-item-del-btn" title="Xóa công việc này" data-type="experiences" data-index="${idx}">
+        <button class="canvas-item-del-btn" title="${t('canvas.delExpTooltip')}" data-type="experiences" data-index="${idx}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       `;
@@ -450,7 +459,7 @@ export class ElementRenderer {
       itemEl.className = `edu-item edu-item-${mode}`;
 
       const delBtn = `
-        <button class="canvas-item-del-btn" title="Xóa mục học vấn này" data-type="educations" data-index="${idx}">
+        <button class="canvas-item-del-btn" title="${t('canvas.delEduTooltip')}" data-type="educations" data-index="${idx}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       `;
@@ -565,17 +574,17 @@ export class ElementRenderer {
           const li = document.createElement('li');
           li.className = 'skill-detailed-item';
           const level = skill.level || 85;
-          const levelText = skill.customLevel || (level >= 90 ? 'Xuất sắc' : level >= 75 ? 'Thành thạo' : level >= 50 ? 'Khá' : 'Cơ bản');
+          const levelText = this.getLocalizedSkillLevel(level, skill.customLevel);
 
           li.innerHTML = `
             <div class="skill-detailed-marker"><i class="fa-solid fa-angle-right"></i></div>
             <div class="skill-detailed-body">
               <strong class="skill-detailed-name" contenteditable="true" spellcheck="false" data-field="skills[${idx}].name">${skill.name}:</strong>
-              <span class="skill-detailed-desc" contenteditable="true" spellcheck="false" data-field="skills[${idx}].description">${skill.description || 'Thêm mô tả kiến thức chuyên môn, công nghệ hoặc thành tựu tại đây...'}</span>
+              <span class="skill-detailed-desc" contenteditable="true" spellcheck="false" data-field="skills[${idx}].description">${skill.description || t('canvas.skillDescPlaceholder')}</span>
             </div>
             <div class="skill-detailed-right">
               <span class="skill-detailed-badge">${levelText}</span>
-              <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="Xóa kỹ năng này">
+              <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="${t('canvas.delSkillTooltip')}">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </div>
@@ -598,7 +607,7 @@ export class ElementRenderer {
               <span class="skill-name" contenteditable="true" spellcheck="false" data-field="skills[${idx}].name">${skill.name}</span>
               <div style="display: flex; align-items: center; gap: 4px;">
                 <span class="skill-val-pill">${level}%</span>
-                <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="Xóa kỹ năng này">
+                <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="${t('canvas.delSkillTooltip')}">
                   <i class="fa-solid fa-trash-can"></i>
                 </button>
               </div>
@@ -618,13 +627,13 @@ export class ElementRenderer {
         tagList.className = 'skills-tag-list';
         items.forEach((skill, idx) => {
           const level = skill.level || 80;
-          const levelText = skill.customLevel || (level >= 90 ? 'Xuất sắc' : level >= 75 ? 'Thành thạo' : level >= 50 ? 'Khá' : 'Cơ bản');
+          const levelText = this.getLocalizedSkillLevel(level, skill.customLevel);
           const tag = document.createElement('span');
           tag.className = 'skill-tag';
           tag.innerHTML = `
             <span class="skill-name" contenteditable="true" spellcheck="false" data-field="skills[${idx}].name">${skill.name}</span>
             <span class="tag-level-badge">${levelText}</span>
-            <button class="canvas-item-del-btn-inline" data-type="skills" data-index="${idx}" title="Xóa kỹ năng">&times;</button>
+            <button class="canvas-item-del-btn-inline" data-type="skills" data-index="${idx}" title="${t('canvas.delSkillTooltip')}">&times;</button>
           `;
           tagList.appendChild(tag);
         });
@@ -657,7 +666,7 @@ export class ElementRenderer {
             <div class="skill-stars-right">
               <div class="skill-stars-wrap">${starsHtml}</div>
               <span class="skill-star-score">${starCount}/5</span>
-              <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="Xóa kỹ năng này">
+              <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="${t('canvas.delSkillTooltip')}">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </div>
@@ -692,7 +701,7 @@ export class ElementRenderer {
             </div>
             <div class="skill-dots-right">
               <div class="skill-dots-wrap">${dotsHtml}</div>
-              <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="Xóa kỹ năng này">
+              <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="${t('canvas.delSkillTooltip')}">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </div>
@@ -708,7 +717,7 @@ export class ElementRenderer {
         grid.className = 'skills-cards-grid';
         items.forEach((skill, idx) => {
           const level = skill.level || 80;
-          const levelText = skill.customLevel || (level >= 90 ? 'Xuất sắc' : level >= 75 ? 'Thành thạo' : level >= 50 ? 'Khá' : 'Cơ bản');
+          const levelText = this.getLocalizedSkillLevel(level, skill.customLevel);
           const card = document.createElement('div');
           card.className = 'skill-card-item';
           card.innerHTML = `
@@ -716,7 +725,7 @@ export class ElementRenderer {
               <div class="skill-name-wrap">
                 <span class="skill-name" contenteditable="true" spellcheck="false" data-field="skills[${idx}].name">${skill.name}</span>
               </div>
-              <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="Xóa kỹ năng này">
+              <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="${t('canvas.delSkillTooltip')}">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </div>
@@ -736,7 +745,7 @@ export class ElementRenderer {
         list.className = 'skills-bullet-list';
         items.forEach((skill, idx) => {
           const level = skill.level || 80;
-          const levelText = skill.customLevel || (level >= 90 ? 'Xuất sắc' : level >= 75 ? 'Thành thạo' : level >= 50 ? 'Khá' : 'Cơ bản');
+          const levelText = this.getLocalizedSkillLevel(level, skill.customLevel);
           const li = document.createElement('li');
           li.className = 'skill-list-item';
           li.innerHTML = `
@@ -747,7 +756,7 @@ export class ElementRenderer {
               </div>
               <span class="skill-list-level">(${levelText} - ${level}%)</span>
             </div>
-            <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="Xóa kỹ năng này">
+            <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="${t('canvas.delSkillTooltip')}">
               <i class="fa-solid fa-trash-can"></i>
             </button>
           `;
@@ -762,7 +771,7 @@ export class ElementRenderer {
         table.className = 'skills-keyvalue-table';
         items.forEach((skill, idx) => {
           const level = skill.level || 80;
-          const levelText = skill.customLevel || (level >= 90 ? 'Xuất sắc' : level >= 75 ? 'Thành thạo' : level >= 50 ? 'Khá' : 'Cơ bản');
+          const levelText = this.getLocalizedSkillLevel(level, skill.customLevel);
           const row = document.createElement('div');
           row.className = 'skill-kv-row';
           row.innerHTML = `
@@ -771,7 +780,7 @@ export class ElementRenderer {
             </div>
             <span class="skill-kv-colon">:</span>
             <span class="skill-kv-val">${levelText} (${level}%)</span>
-            <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="Xóa kỹ năng này">
+            <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="${t('canvas.delSkillTooltip')}">
               <i class="fa-solid fa-trash-can"></i>
             </button>
           `;
@@ -796,16 +805,16 @@ export class ElementRenderer {
               </div>
               <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
                 <span class="skill-tl-badge">${level}%</span>
-                <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="Xóa kỹ năng này">
+                <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="${t('canvas.delSkillTooltip')}">
                   <i class="fa-solid fa-trash-can"></i>
                 </button>
               </div>
             </div>
             <div class="skill-milestones">
-              <div class="milestone-step ${activeStep >= 1 ? 'is-active' : ''}"><span>Cơ bản</span></div>
-              <div class="milestone-step ${activeStep >= 2 ? 'is-active' : ''}"><span>Khá</span></div>
-              <div class="milestone-step ${activeStep >= 3 ? 'is-active' : ''}"><span>Thành thạo</span></div>
-              <div class="milestone-step ${activeStep >= 4 ? 'is-active' : ''}"><span>Chuyên gia</span></div>
+              <div class="milestone-step ${activeStep >= 1 ? 'is-active' : ''}"><span>${t('canvas.milestoneBasic')}</span></div>
+              <div class="milestone-step ${activeStep >= 2 ? 'is-active' : ''}"><span>${t('canvas.milestoneFair')}</span></div>
+              <div class="milestone-step ${activeStep >= 3 ? 'is-active' : ''}"><span>${t('canvas.milestoneProficient')}</span></div>
+              <div class="milestone-step ${activeStep >= 4 ? 'is-active' : ''}"><span>${t('canvas.milestoneExpert')}</span></div>
             </div>
           `;
           tl.appendChild(row);
@@ -831,7 +840,7 @@ export class ElementRenderer {
             const count = Math.round(level / 20);
             formattedVal = '★'.repeat(count) + '☆'.repeat(5 - count);
           } else if (unit === 'text') {
-            formattedVal = skill.customLevel || (level >= 90 ? 'Xuất sắc' : level >= 75 ? 'Thành thạo' : level >= 50 ? 'Khá' : 'Cơ bản');
+            formattedVal = this.getLocalizedSkillLevel(level, skill.customLevel);
           }
 
           row.innerHTML = `
@@ -841,7 +850,7 @@ export class ElementRenderer {
               </div>
               <div class="skill-value-wrap">
                 <span class="skill-val-pill">${formattedVal}</span>
-                <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="Xóa kỹ năng này">
+                <button class="canvas-item-del-btn" data-type="skills" data-index="${idx}" title="${t('canvas.delSkillTooltip')}">
                   <i class="fa-solid fa-trash-can"></i>
                 </button>
               </div>
@@ -885,7 +894,7 @@ export class ElementRenderer {
             <span class="contact-label-mini">${item.label}</span>
             <span class="contact-value" contenteditable="true" spellcheck="false" data-field="contacts[${idx}].value">${item.value}</span>
           </div>
-          <button class="canvas-item-del-btn" data-type="contacts" data-index="${idx}" title="Xóa mục liên hệ này">
+          <button class="canvas-item-del-btn" data-type="contacts" data-index="${idx}" title="${t('canvas.delContactTooltip')}">
             <i class="fa-solid fa-trash-can"></i>
           </button>
         `;
@@ -894,14 +903,14 @@ export class ElementRenderer {
         itemEl.innerHTML = `
           <i class="fa-solid ${item.icon}"></i>
           <span class="contact-value" contenteditable="true" spellcheck="false" data-field="contacts[${idx}].value">${item.value}</span>
-          <button class="canvas-item-del-btn-inline" data-type="contacts" data-index="${idx}" title="Xóa mục liên hệ này">&times;</button>
+          <button class="canvas-item-del-btn-inline" data-type="contacts" data-index="${idx}" title="${t('canvas.delContactTooltip')}">&times;</button>
         `;
       } else if (mode === 'minimal') {
         itemEl.className = 'contact-minimal-item';
         itemEl.innerHTML = `
           <span class="contact-minimal-label">${item.label}:</span>
           <span class="contact-value" contenteditable="true" spellcheck="false" data-field="contacts[${idx}].value">${item.value}</span>
-          <button class="canvas-item-del-btn" data-type="contacts" data-index="${idx}" title="Xóa mục liên hệ này">
+          <button class="canvas-item-del-btn" data-type="contacts" data-index="${idx}" title="${t('canvas.delContactTooltip')}">
             <i class="fa-solid fa-trash-can"></i>
           </button>
         `;
@@ -911,7 +920,7 @@ export class ElementRenderer {
         itemEl.innerHTML = `
           <span class="contact-icon"><i class="fa-solid ${item.icon}"></i></span>
           <span class="contact-value" contenteditable="true" spellcheck="false" data-field="contacts[${idx}].value">${item.value}</span>
-          <button class="canvas-item-del-btn" data-type="contacts" data-index="${idx}" title="Xóa mục liên hệ này">
+          <button class="canvas-item-del-btn" data-type="contacts" data-index="${idx}" title="${t('canvas.delContactTooltip')}">
             <i class="fa-solid fa-trash-can"></i>
           </button>
         `;
@@ -945,7 +954,7 @@ export class ElementRenderer {
         : '';
 
       const delBtn = `
-        <button class="canvas-item-del-btn" data-type="projects" data-index="${idx}" title="Xóa dự án này">
+        <button class="canvas-item-del-btn" data-type="projects" data-index="${idx}" title="${t('canvas.delProjectTooltip')}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       `;
@@ -1030,7 +1039,7 @@ export class ElementRenderer {
       itemEl.className = `cert-item-node cert-item-${mode}`;
 
       const delBtn = `
-        <button class="canvas-item-del-btn" data-type="certifications" data-index="${idx}" title="Xóa chứng chỉ này">
+        <button class="canvas-item-del-btn" data-type="certifications" data-index="${idx}" title="${t('canvas.delCertTooltip')}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       `;
@@ -1101,7 +1110,7 @@ export class ElementRenderer {
       const percentage = item.percentage ?? 85;
 
       const delBtn = `
-        <button class="canvas-item-del-btn" data-type="languages" data-index="${idx}" title="Xóa ngoại ngữ này">
+        <button class="canvas-item-del-btn" data-type="languages" data-index="${idx}" title="${t('canvas.delLangTooltip')}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       `;
@@ -1138,7 +1147,7 @@ export class ElementRenderer {
         row.innerHTML = `
           <strong contenteditable="true" spellcheck="false" data-field="languages[${idx}].language">${item.language}</strong>:
           <span contenteditable="true" spellcheck="false" data-field="languages[${idx}].proficiency">${item.proficiency}</span>
-          <button class="canvas-item-del-btn-inline" data-type="languages" data-index="${idx}" title="Xóa ngoại ngữ này">&times;</button>
+          <button class="canvas-item-del-btn-inline" data-type="languages" data-index="${idx}" title="${t('canvas.delLangTooltip')}">&times;</button>
         `;
       } else {
         // key-value (default)
@@ -1176,7 +1185,7 @@ export class ElementRenderer {
       itemEl.className = `award-item-node award-item-${mode}`;
 
       const delBtn = `
-        <button class="canvas-item-del-btn" data-type="awards" data-index="${idx}" title="Xóa mục này">
+        <button class="canvas-item-del-btn" data-type="awards" data-index="${idx}" title="${t('canvas.delAwardTooltip')}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       `;
@@ -1247,7 +1256,7 @@ export class ElementRenderer {
       itemEl.className = `pub-item-node pub-item-${mode}`;
 
       const delBtn = `
-        <button class="canvas-item-del-btn" data-type="publications" data-index="${idx}" title="Xóa bài báo này">
+        <button class="canvas-item-del-btn" data-type="publications" data-index="${idx}" title="${t('canvas.delPubTooltip')}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       `;
@@ -1321,7 +1330,7 @@ export class ElementRenderer {
       itemEl.className = `ref-item-node ref-item-${mode}`;
 
       const delBtn = `
-        <button class="canvas-item-del-btn" data-type="references" data-index="${idx}" title="Xóa người tham chiếu này">
+        <button class="canvas-item-del-btn" data-type="references" data-index="${idx}" title="${t('canvas.delRefTooltip')}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       `;
@@ -1349,8 +1358,8 @@ export class ElementRenderer {
               <strong class="ref-name" contenteditable="true" spellcheck="false" data-field="references[${idx}].name">${item.name}</strong>
               <span class="ref-role" contenteditable="true" spellcheck="false" data-field="references[${idx}].role"> - ${item.role} @ ${item.organization}</span>
               <div class="ref-contact-inline">
-                ${item.email ? `<span>Email: ${item.email}</span>` : ''}
-                ${item.phone ? `<span>SĐT: ${item.phone}</span>` : ''}
+                ${item.email ? `<span>${t('canvas.emailPrefix')} ${item.email}</span>` : ''}
+                ${item.phone ? `<span>${t('canvas.phonePrefix')} ${item.phone}</span>` : ''}
               </div>
             </div>
             ${delBtn}
@@ -1387,7 +1396,7 @@ export class ElementRenderer {
               <i class="fa-solid ${item.icon || 'fa-star'} interest-icon"></i>
               <strong contenteditable="true" spellcheck="false" data-field="interests[${idx}].name">${item.name}</strong>
             </div>
-            <button class="canvas-item-del-btn" data-type="interests" data-index="${idx}" title="Xóa mục này"><i class="fa-solid fa-trash-can"></i></button>
+            <button class="canvas-item-del-btn" data-type="interests" data-index="${idx}" title="${t('canvas.delItemTooltip')}"><i class="fa-solid fa-trash-can"></i></button>
           </div>
           ${item.description ? `<p class="interest-desc" contenteditable="true" spellcheck="false" data-field="interests[${idx}].description">${item.description}</p>` : ''}
         `;
@@ -1402,7 +1411,7 @@ export class ElementRenderer {
           <i class="fa-solid ${item.icon || 'fa-circle-check'}"></i>
           <span contenteditable="true" spellcheck="false" data-field="interests[${idx}].name">${item.name}</span>
           ${item.description ? ` - <span contenteditable="true" spellcheck="false" data-field="interests[${idx}].description">${item.description}</span>` : ''}
-          <button class="canvas-item-del-btn" data-type="interests" data-index="${idx}" title="Xóa mục này"><i class="fa-solid fa-trash-can"></i></button>
+          <button class="canvas-item-del-btn" data-type="interests" data-index="${idx}" title="${t('canvas.delItemTooltip')}"><i class="fa-solid fa-trash-can"></i></button>
         `;
         list.appendChild(li);
       });
@@ -1417,7 +1426,7 @@ export class ElementRenderer {
         tag.innerHTML = `
           <i class="fa-solid ${item.icon || 'fa-heart'}"></i>
           <span contenteditable="true" spellcheck="false" data-field="interests[${idx}].name">${item.name}</span>
-          <button class="canvas-item-del-btn-inline" data-type="interests" data-index="${idx}" title="Xóa mục này">&times;</button>
+          <button class="canvas-item-del-btn-inline" data-type="interests" data-index="${idx}" title="${t('canvas.delItemTooltip')}">&times;</button>
         `;
         tagList.appendChild(tag);
       });
@@ -1445,7 +1454,7 @@ export class ElementRenderer {
       itemEl.className = `volunteer-item-node vol-item-${mode}`;
 
       const delBtn = `
-        <button class="canvas-item-del-btn" data-type="volunteering" data-index="${idx}" title="Xóa hoạt động này">
+        <button class="canvas-item-del-btn" data-type="volunteering" data-index="${idx}" title="${t('canvas.delVolTooltip')}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       `;
@@ -1493,7 +1502,7 @@ export class ElementRenderer {
     const initialRaw =
       block.customContent !== undefined && block.customContent !== ''
         ? block.customContent
-        : '### KỸ NĂNG CHUYÊN MÔN\n- **Lập trình hệ thống:** Thành thạo C#, .NET Core, TypeScript và thiết kế kiến trúc phần mềm Clean Architecture.\n- **Phát triển ứng dụng:** Tối ưu hóa hiệu năng ứng dụng, xử lý đa luồng và thiết kế cơ sở dữ liệu quan hệ.\n- **Kỹ năng dự án:** Quản trị quy trình Agile/Scrum, kiểm thử tự động CI/CD và giải quyết sự cố sản xuất nhanh chóng.';
+        : t('md.sampleContent');
 
     const parsedHtml = MarkdownParser.parse(initialRaw);
 
@@ -1550,7 +1559,7 @@ export class ElementRenderer {
 
     items.forEach((item, idx) => {
       const delBtn = `
-        <button class="canvas-item-del-btn" title="Xóa mục này" data-type="listItems" data-index="${idx}">
+        <button class="canvas-item-del-btn" title="${t('canvas.delItemTooltip')}" data-type="listItems" data-index="${idx}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       `;
@@ -1597,7 +1606,7 @@ export class ElementRenderer {
 
     items.forEach((item, idx) => {
       const delBtn = `
-        <button class="canvas-item-del-btn" title="Xóa mục này" data-type="checklistItems" data-index="${idx}">
+        <button class="canvas-item-del-btn" title="${t('canvas.delItemTooltip')}" data-type="checklistItems" data-index="${idx}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       `;
@@ -1655,7 +1664,7 @@ export class ElementRenderer {
 
     items.forEach((item, idx) => {
       const delBtn = `
-        <button class="canvas-item-del-btn" title="Xóa bước này" data-type="numberedListItems" data-index="${idx}">
+        <button class="canvas-item-del-btn" title="${t('canvas.delStepTooltip')}" data-type="numberedListItems" data-index="${idx}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       `;
@@ -1666,7 +1675,7 @@ export class ElementRenderer {
       if (block.displayMode === 'steps') {
         itemEl.innerHTML = `
           ${delBtn}
-          <div class="step-badge-tag">BƯỚC ${item.step || idx + 1}</div>
+          <div class="step-badge-tag">${t('canvas.stepBadge', { step: item.step || idx + 1 })}</div>
           <div class="step-body">
             <strong class="step-title" contenteditable="true" spellcheck="false" data-field="numberedListItems[${idx}].title">${item.title}</strong>
             <p class="step-desc" contenteditable="true" spellcheck="false" data-field="numberedListItems[${idx}].description">${item.description || ''}</p>
@@ -1703,7 +1712,7 @@ export class ElementRenderer {
 
     items.forEach((item, idx) => {
       const delBtn = `
-        <button class="canvas-item-del-btn" title="Xóa cấp bậc này" data-type="hierarchyItems" data-index="${idx}">
+        <button class="canvas-item-del-btn" title="${t('canvas.delLevelTooltip')}" data-type="hierarchyItems" data-index="${idx}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       `;
@@ -1716,7 +1725,7 @@ export class ElementRenderer {
         ${delBtn}
         <div class="hierarchy-connector-dot"></div>
         <div class="hierarchy-card-inner">
-          <div class="hierarchy-level-tag">CẤP ${level}</div>
+          <div class="hierarchy-level-tag">${t('canvas.hierarchyLevelBadge', { level })}</div>
           <strong class="hierarchy-title" contenteditable="true" spellcheck="false" data-field="hierarchyItems[${idx}].title">${item.title}</strong>
           <span class="hierarchy-role" contenteditable="true" spellcheck="false" data-field="hierarchyItems[${idx}].role">${item.role}</span>
           ${item.description ? `<p class="hierarchy-desc" contenteditable="true" spellcheck="false" data-field="hierarchyItems[${idx}].description">${item.description}</p>` : ''}
@@ -1746,10 +1755,10 @@ export class ElementRenderer {
     table.innerHTML = `
       <thead>
         <tr>
-          <th>Lĩnh vực / Kỹ năng</th>
-          <th>Thời gian / Kinh nghiệm</th>
-          <th>Vị trí / Cấp bậc</th>
-          <th>Đánh giá / Mức độ</th>
+          <th>${t('canvas.tableCol1')}</th>
+          <th>${t('canvas.tableCol2')}</th>
+          <th>${t('canvas.tableCol3')}</th>
+          <th>${t('canvas.tableCol4')}</th>
           <th style="width: 24px;"></th>
         </tr>
       </thead>
@@ -1763,7 +1772,7 @@ export class ElementRenderer {
             <td contenteditable="true" spellcheck="false" data-field="tableRows[${idx}].col3">${r.col3 || ''}</td>
             <td contenteditable="true" spellcheck="false" data-field="tableRows[${idx}].col4">${r.col4 || ''}</td>
             <td style="text-align: center;">
-              <button class="canvas-item-del-btn-inline" title="Xóa dòng này" data-type="tableRows" data-index="${idx}">
+              <button class="canvas-item-del-btn-inline" title="${t('canvas.delRowTooltip')}" data-type="tableRows" data-index="${idx}">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </td>
@@ -1792,7 +1801,7 @@ export class ElementRenderer {
 
     quotes.forEach((q, idx) => {
       const delBtn = `
-        <button class="canvas-item-del-btn" title="Xóa trích dẫn này" data-type="quotes" data-index="${idx}">
+        <button class="canvas-item-del-btn" title="${t('canvas.delQuoteTooltip')}" data-type="quotes" data-index="${idx}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       `;
@@ -1827,12 +1836,12 @@ export class ElementRenderer {
         e.stopPropagation();
         const type = btn.getAttribute('data-type') as string;
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm('Bạn có chắc muốn xóa mục này khỏi CV?')) {
+        if (confirm(t('canvas.deleteItemConfirm'))) {
           const content = stateManager.getContent() as any;
           if (Array.isArray(content[type])) {
             content[type].splice(idx, 1);
             stateManager.setContent(content);
-            eventBus.emit('ui:notification', { message: 'Đã xóa mục thành công!', type: 'info' });
+            eventBus.emit('ui:notification', { message: t('canvas.itemDeletedToast'), type: 'info' });
           }
         }
       });

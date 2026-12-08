@@ -1,4 +1,14 @@
 import { BlockNode, BlockType, SectionDisplayMode } from '../../types/canvas';
+import { i18nManager, t } from '../i18n/I18nManager';
+import { TranslationKey } from '../i18n/locales/en';
+
+const LEGACY_BLOCK_TITLES: Partial<Record<BlockType, string[]>> = {
+  education: ['Học vấn'],
+  contact: ['Liên hệ'],
+  certifications: ['Chứng chỉ'],
+  skills: ['Kỹ năng'],
+  text: ['Ghi chú / Giới thiệu thêm'],
+};
 
 export class ElementFactory {
   public static createBlock(
@@ -22,10 +32,7 @@ export class ElementFactory {
       column,
       order: 99,
       displayMode,
-      customContent:
-        type === 'text'
-          ? '# Mục tiêu & Định hướng nghề nghiệp\n\nÁp dụng **5+ năm kinh nghiệm** phát triển phần mềm để xây dựng các giải pháp kỹ thuật hiệu quả và tối ưu cho doanh nghiệp.\n\n### Điểm mạnh nổi bật\n- **Khả năng giải quyết vấn đề:** Tiếp cận logic, phân tích nguyên nhân gốc rễ và đưa ra giải pháp bền vững.\n- **Làm việc nhóm & Giao tiếp:** Phối hợp ăn ý với Product Owner, QA và Designer theo mô hình Agile/Scrum.\n- **Học hỏi công nghệ mới:** Nhanh chóng nắm bắt framework và công cụ hiện đại.\n\n### Cam kết phát triển\n1. Hoàn thành chứng chỉ kiến trúc sư giải pháp trong quý tới\n2. Đóng góp vào các dự án mã nguồn mở và chia sẻ tri thức nội bộ'
-          : undefined,
+      customContent: type === 'text' ? t('block.defaultMarkdown') : undefined,
       x: 40,
       y: 100,
       width: column === 'full' ? 714 : 340,
@@ -35,54 +42,62 @@ export class ElementFactory {
     };
   }
 
+  public static isDefaultTitleForType(type: BlockType, title: string): boolean {
+    const key = `blockTitle.${type}` as TranslationKey;
+    const allDefaults = i18nManager.getAllTranslationsForKey(key);
+    const legacy = LEGACY_BLOCK_TITLES[type] || [];
+    const normalized = title.trim();
+    return allDefaults.includes(normalized) || legacy.includes(normalized);
+  }
+
   public static getDefaultTitle(type: BlockType): string {
     switch (type) {
       case 'header':
-        return 'Thông tin cá nhân';
+        return t('blockTitle.header');
       case 'summary':
-        return 'Tóm tắt & Mục tiêu nghề nghiệp';
+        return t('blockTitle.summary');
       case 'experience':
-        return 'Kinh nghiệm làm việc';
+        return t('blockTitle.experience');
       case 'education':
-        return 'Học vấn & Đào tạo';
+        return t('blockTitle.education');
       case 'skills':
-        return 'Kỹ năng chuyên môn';
+        return t('blockTitle.skills');
       case 'contact':
-        return 'Thông tin liên hệ';
+        return t('blockTitle.contact');
       case 'certifications':
-        return 'Chứng chỉ chuyên môn';
+        return t('blockTitle.certifications');
       case 'languages':
-        return 'Ngoại ngữ';
+        return t('blockTitle.languages');
       case 'awards':
-        return 'Thành tích & Khen thưởng';
+        return t('blockTitle.awards');
       case 'projects':
-        return 'Dự án tiêu biểu';
+        return t('blockTitle.projects');
       case 'publications':
-        return 'Công trình nghiên cứu & Xuất bản';
+        return t('blockTitle.publications');
       case 'references':
-        return 'Người tham chiếu';
+        return t('blockTitle.references');
       case 'interests':
-        return 'Sở thích & Hoạt động ngoại khóa';
+        return t('blockTitle.interests');
       case 'volunteering':
-        return 'Hoạt động tình nguyện & Xã hội';
+        return t('blockTitle.volunteering');
       case 'list':
-        return 'Danh sách điểm mạnh & Phẩm chất';
+        return t('blockTitle.list');
       case 'checklist':
-        return 'Danh sách công việc & Tiêu chuẩn hoàn thành';
+        return t('blockTitle.checklist');
       case 'numbered-list':
-        return 'Quy trình & Các bước thực hiện';
+        return t('blockTitle.numbered-list');
       case 'hierarchy':
-        return 'Sơ đồ phân cấp & Cấu trúc đội ngũ';
+        return t('blockTitle.hierarchy');
       case 'table':
-        return 'Bảng thống kê năng lực & Kinh nghiệm';
+        return t('blockTitle.table');
       case 'quote':
-        return 'Nhận xét & Châm ngôn nghề nghiệp';
+        return t('blockTitle.quote');
       case 'text':
-        return 'Ghi chú / Giới thiệu thêm (Markdown)';
+        return t('blockTitle.text');
       case 'shape':
-        return 'Đường kẻ phân cách';
+        return t('blockTitle.shape');
       default:
-        return 'Mục mới';
+        return t('blockTitle.default');
     }
   }
 

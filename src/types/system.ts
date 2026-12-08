@@ -1,5 +1,6 @@
 import { CVContent } from './cv';
 import { CVProject, BlockNode, PageDimensions, FlowPreset, LayoutMode, CVTheme } from './canvas';
+import { SupportedLanguage } from '../systems/i18n/types';
 
 export interface ISubsystem {
   readonly id: string;
@@ -72,4 +73,7 @@ export type SystemEventMap = {
   'ui:toggle-right-inspector': { force?: boolean };
   'ui:left-panel-toggled': { collapsed: boolean };
   'ui:right-panel-toggled': { collapsed: boolean };
+
+  // I18n events
+  'i18n:language-changed': { language: SupportedLanguage };
 };

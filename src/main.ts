@@ -9,6 +9,7 @@ import { layoutEngine } from './systems/layout/LayoutEngine';
 import { toolManager } from './systems/tools/ToolManager';
 import { projectManager } from './systems/persistence/ProjectManager';
 import { exportEngine } from './systems/export/ExportEngine';
+import { i18nManager, t } from './systems/i18n/I18nManager';
 
 import { TopNavbar } from './ui/TopNavbar';
 import { RibbonToolbar } from './ui/RibbonToolbar';
@@ -18,7 +19,7 @@ import { RightInspector } from './ui/RightInspector';
 import { ModalDialogs } from './ui/ModalDialogs';
 
 async function bootstrapApp() {
-  console.log('[App] Starting EXP MyCV Studio v1.7.1...');
+  console.log('[App] Starting EXP MyCV Studio v1.8.0...');
 
   // Automatically maximize Tauri desktop window if running inside Tauri
   try {
@@ -33,6 +34,7 @@ async function bootstrapApp() {
 
   // 1. Register subsystems to the System of Systems Kernel
   systemKernel
+    .register(i18nManager)
     .register(historyManager)
     .register(themeManager)
     .register(canvasEngine)
@@ -68,17 +70,25 @@ async function bootstrapApp() {
   const expandLeftBtn = document.createElement('button');
   expandLeftBtn.id = 'btn-expand-sidebar';
   expandLeftBtn.className = 'workspace-edge-toggle edge-toggle-left';
-  expandLeftBtn.title = 'Mở lại thanh công cụ bên trái';
-  expandLeftBtn.innerHTML = `<i class="fa-solid fa-chevron-right"></i><span>Công cụ</span>`;
+  const updateFloatingToggleLabels = () => {
+    expandLeftBtn.title = t('app.toolsBtnTooltip');
+    expandLeftBtn.innerHTML = `<i class="fa-solid fa-chevron-right"></i><span>${t('app.toolsBtn')}</span>`;
+    expandRightBtn.title = t('app.propsBtnTooltip');
+    expandRightBtn.innerHTML = `<span>${t('app.propsBtn')}</span><i class="fa-solid fa-chevron-left"></i>`;
+  };
   expandLeftBtn.addEventListener('click', () => leftSidebar.expand());
 
   // Floating expand button for right inspector
   const expandRightBtn = document.createElement('button');
   expandRightBtn.id = 'btn-expand-inspector';
   expandRightBtn.className = 'workspace-edge-toggle edge-toggle-right';
-  expandRightBtn.title = 'Mở lại bảng thuộc tính bên phải';
-  expandRightBtn.innerHTML = `<span>Thuộc tính</span><i class="fa-solid fa-chevron-left"></i>`;
   expandRightBtn.addEventListener('click', () => rightInspector.expand());
+
+  updateFloatingToggleLabels();
+
+  eventBus.on('i18n:language-changed', () => {
+    updateFloatingToggleLabels();
+  });
 
   eventBus.on('ui:left-panel-toggled', ({ collapsed }) => {
     if (collapsed) {
@@ -112,7 +122,7 @@ async function bootstrapApp() {
     canvasEngine.fitToScreen();
   }, 250);
 
-  console.log('[App] EXP MyCV Studio v1.4 initialized and ready.');
+  console.log('[App] EXP MyCV Studio v1.8.0 initialized and ready.');
 }
 
 document.addEventListener('DOMContentLoaded', bootstrapApp);

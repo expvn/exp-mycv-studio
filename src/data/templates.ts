@@ -146,7 +146,7 @@ const techBlocks: BlockNode[] = [
 const techProject: CVProject = {
   id: 'template-software-cloud',
   name: 'CV_Ky_Su_Phan_Mem_Tran_Duc_Thang',
-  version: '1.7.1',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -312,7 +312,7 @@ const gameDevBlocks: BlockNode[] = [
 const gameDevProject: CVProject = {
   id: 'template-game-dev',
   name: 'CV_Lap_Trinh_Vien_Game_Hoang_Van_Khanh',
-  version: '1.7.1',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -432,7 +432,7 @@ const aiContent: CVContent = {
 const aiProject: CVProject = {
   id: 'template-ai-data',
   name: 'CV_Tri_Tue_Nhan_Tao_Pham_Quang_Huy',
-  version: '1.7.1',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -568,7 +568,7 @@ const designContent: CVContent = {
 const designProject: CVProject = {
   id: 'template-product-design',
   name: 'CV_Thiet_Ke_UIUX_Le_Mai_Chi',
-  version: '1.7.1',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -696,7 +696,7 @@ const marketingContent: CVContent = {
 const marketingProject: CVProject = {
   id: 'template-marketing-growth',
   name: 'CV_Marketing_Tang_Truong_Nguyen_Phuong_Anh',
-  version: '1.7.1',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -821,7 +821,7 @@ const financeContent: CVContent = {
 const financeProject: CVProject = {
   id: 'template-finance-banking',
   name: 'CV_Tai_Chinh_Ngan_Hang_Tran_Anh_Tuan',
-  version: '1.7.1',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -946,7 +946,7 @@ const roboticsContent: CVContent = {
 const roboticsProject: CVProject = {
   id: 'template-mechatronics-robotics',
   name: 'CV_Co_Dien_Tu_Dang_Minh_Triet',
-  version: '1.7.1',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1070,7 +1070,7 @@ const hrContent: CVContent = {
 const hrProject: CVProject = {
   id: 'template-hr-talent',
   name: 'CV_Quan_Tri_Nhan_Su_Vu_Thu_Huyen',
-  version: '1.7.1',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1195,7 +1195,7 @@ const supplyChainContent: CVContent = {
 const supplyChainProject: CVProject = {
   id: 'template-supply-chain',
   name: 'CV_Chuoi_Cung_Ung_Le_Dinh_Minh',
-  version: '1.7.1',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1319,7 +1319,7 @@ const pmContent: CVContent = {
 const pmProject: CVProject = {
   id: 'template-project-manager',
   name: 'CV_Quan_Ly_Du_An_Nguyen_Viet_Dung',
-  version: '1.7.1',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1443,7 +1443,7 @@ const pharmaGenericContent: CVContent = {
 const pharmaGenericProject: CVProject = {
   id: 'template-pharma-clinical',
   name: 'CV_Duoc_Pham_Nguyen_Hai_Nam',
-  version: '1.7.1',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1565,7 +1565,7 @@ const contentMediaData: CVContent = {
 const contentMediaProject: CVProject = {
   id: 'template-content-media',
   name: 'CV_Bien_Tap_Vien_Bao_Tram',
-  version: '1.7.1',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1688,7 +1688,7 @@ const archContent: CVContent = {
 const archProject: CVProject = {
   id: 'template-architecture-interior',
   name: 'CV_Kien_Truc_Su_Vu_Duc_Minh',
-  version: '1.7.1',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1811,7 +1811,7 @@ const legalContent: CVContent = {
 const legalProject: CVProject = {
   id: 'template-legal-counsel',
   name: 'CV_Luat_Su_Phap_Che_Nguyen_Van_Quan',
-  version: '1.7.1',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1936,7 +1936,7 @@ const fresherContent: CVContent = {
 const fresherProject: CVProject = {
   id: 'template-fresher-graduate',
   name: 'CV_Management_Trainee_Do_Phuong_Linh',
-  version: '1.7.1',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1979,9 +1979,9 @@ const fresherProject: CVProject = {
 // ============================================================================
 const blankContent: CVContent = {
   personal: {
-    fullName: 'HỌ VÀ TÊN CỦA BẠN',
-    jobTitle: 'CHỨC DANH CHUYÊN MÔN HOẶC VỊ TRÍ ỨNG TUYỂN',
-    summary: 'Nhấp đúp chuột vào đây để bắt đầu viết phần giới thiệu bản thân ấn tượng của bạn...',
+    fullName: 'YOUR FULL NAME',
+    jobTitle: 'PROFESSIONAL JOB TITLE OR TARGET ROLE',
+    summary: 'Double-click or use the right inspector panel to write a compelling professional summary...',
     avatarUrl: '',
     avatarShape: 'circle',
     avatarSize: 95,
@@ -1991,45 +1991,45 @@ const blankContent: CVContent = {
     avatarShadow: false,
   },
   contacts: [
-    { id: 'bc1', icon: 'fa-envelope', label: 'Email', value: 'email.cuaban@gmail.com', link: 'mailto:email.cuaban@gmail.com' },
-    { id: 'bc2', icon: 'fa-phone', label: 'Điện thoại', value: '0901 234 567', link: 'tel:0901234567' },
-    { id: 'bc3', icon: 'fa-location-dot', label: 'Địa chỉ', value: 'Hà Nội, Việt Nam' },
+    { id: 'bc1', icon: 'fa-envelope', label: 'Email', value: 'your.email@example.com', link: 'mailto:your.email@example.com' },
+    { id: 'bc2', icon: 'fa-phone', label: 'Phone', value: '+1 (555) 123-4567', link: 'tel:+15551234567' },
+    { id: 'bc3', icon: 'fa-location-dot', label: 'Location', value: 'New York, USA' },
   ],
   experiences: [
     {
       id: 'be1',
-      role: 'Chức danh công việc gần nhất',
-      company: 'Tên công ty hoặc tổ chức',
+      role: 'Most Recent Job Title',
+      company: 'Company or Organization Name',
       startDate: '01/2023',
-      endDate: 'Hiện tại',
+      endDate: 'Present',
       current: true,
       achievements: [
-        'Mô tả thành tích và kết quả công việc cụ thể đạt được...',
-        'Áp dụng số liệu định lượng để tăng sức thuyết phục cho nhà tuyển dụng...',
+        'Describe key responsibilities and measurable outcomes achieved in this role...',
+        'Use quantifiable metrics (%, revenue, scale) to highlight your impact...',
       ],
     },
   ],
   educations: [
     {
       id: 'bed1',
-      degree: 'Cử nhân / Kỹ sư Chuyên ngành',
-      school: 'Tên trường Đại học / Cao đẳng',
+      degree: 'Bachelor / Master of Science in Major',
+      school: 'University or College Name',
       startDate: '2019',
       endDate: '2023',
-      details: 'Điểm trung bình tích lũy GPA, giải thưởng học tập hoặc đề tài nghiên cứu...',
+      details: 'Cumulative GPA, academic honors, relevant coursework, or capstone project...',
     },
   ],
   skills: [
-    { id: 'bs1', name: 'Kỹ năng chuyên môn chính 1', level: 90, unit: '%', customLevel: 'Xuất sắc' },
-    { id: 'bs2', name: 'Kỹ năng chuyên môn chính 2', level: 85, unit: '%', customLevel: 'Thành thạo' },
-    { id: 'bs3', name: 'Kỹ năng mềm / Quản lý dự án', level: 80, unit: '%', customLevel: 'Khá' },
+    { id: 'bs1', name: 'Core Technical Skill 1', level: 90, unit: '%', customLevel: 'Expert' },
+    { id: 'bs2', name: 'Core Technical Skill 2', level: 85, unit: '%', customLevel: 'Advanced' },
+    { id: 'bs3', name: 'Communication / Leadership', level: 80, unit: '%', customLevel: 'Proficient' },
   ],
   certifications: [],
   awards: [],
   projects: [],
   languages: [
-    { id: 'bl1', language: 'Tiếng Việt', proficiency: 'Bản ngữ', percentage: 100 },
-    { id: 'bl2', language: 'Tiếng Anh', proficiency: 'Giao tiếp tốt', percentage: 75 },
+    { id: 'bl1', language: 'English', proficiency: 'Native / Bilingual', percentage: 100 },
+    { id: 'bl2', language: 'Spanish', proficiency: 'Professional Working', percentage: 75 },
   ],
   publications: [],
   references: [],
@@ -2040,8 +2040,8 @@ const blankContent: CVContent = {
 
 const blankProject: CVProject = {
   id: 'template-blank',
-  name: 'CV_Moi_Chua_Dat_Ten',
-  version: '1.7.1',
+  name: 'Untitled_CV',
+  version: '1.8.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -2069,11 +2069,11 @@ const blankProject: CVProject = {
     leftColumnWidthPercent: 63,
   },
   blocks: [
-    { id: 'blk-hdr', type: 'header', title: 'Thông tin cá nhân', icon: 'fa-user', pageIndex: 0, visible: true, column: 'full', order: 0, displayMode: 'classic-left', x: 0, y: 0, width: 794, height: 180, zIndex: 1, style: {} },
-    { id: 'blk-exp', type: 'experience', title: 'Kinh nghiệm làm việc', icon: 'fa-briefcase', pageIndex: 0, visible: true, column: 'left', order: 1, displayMode: 'timeline', x: 30, y: 200, width: 480, height: 480, zIndex: 2, style: {} },
-    { id: 'blk-edu', type: 'education', title: 'Học vấn', icon: 'fa-graduation-cap', pageIndex: 0, visible: true, column: 'left', order: 2, displayMode: 'timeline', x: 30, y: 690, width: 480, height: 260, zIndex: 3, style: {} },
-    { id: 'blk-cnt', type: 'contact', title: 'Liên hệ', icon: 'fa-address-book', pageIndex: 0, visible: true, column: 'right', order: 1, displayMode: 'list', x: 520, y: 200, width: 240, height: 180, zIndex: 4, style: {} },
-    { id: 'blk-skl', type: 'skills', title: 'Kỹ năng', icon: 'fa-bolt', pageIndex: 0, visible: true, column: 'right', order: 2, displayMode: 'progress-bars', x: 520, y: 390, width: 240, height: 250, zIndex: 5, style: {} },
+    { id: 'blk-hdr', type: 'header', title: 'Personal Information', icon: 'fa-user', pageIndex: 0, visible: true, column: 'full', order: 0, displayMode: 'classic-left', x: 0, y: 0, width: 794, height: 180, zIndex: 1, style: {} },
+    { id: 'blk-exp', type: 'experience', title: 'Work Experience', icon: 'fa-briefcase', pageIndex: 0, visible: true, column: 'left', order: 1, displayMode: 'timeline', x: 30, y: 200, width: 480, height: 480, zIndex: 2, style: {} },
+    { id: 'blk-edu', type: 'education', title: 'Education', icon: 'fa-graduation-cap', pageIndex: 0, visible: true, column: 'left', order: 2, displayMode: 'timeline', x: 30, y: 690, width: 480, height: 260, zIndex: 3, style: {} },
+    { id: 'blk-cnt', type: 'contact', title: 'Contact', icon: 'fa-address-book', pageIndex: 0, visible: true, column: 'right', order: 1, displayMode: 'list', x: 520, y: 200, width: 240, height: 180, zIndex: 4, style: {} },
+    { id: 'blk-skl', type: 'skills', title: 'Core Skills', icon: 'fa-bolt', pageIndex: 0, visible: true, column: 'right', order: 2, displayMode: 'progress-bars', x: 520, y: 390, width: 240, height: 250, zIndex: 5, style: {} },
   ],
 };
 

@@ -1,5 +1,6 @@
 import { ISubsystem, ICommand } from '../../types/system';
 import { eventBus } from '../core/EventBus';
+import { t } from '../i18n/I18nManager';
 
 export class HistoryManager implements ISubsystem {
   readonly id = 'history-system';
@@ -59,7 +60,7 @@ export class HistoryManager implements ISubsystem {
       command.undo();
       this.redoStack.push(command);
       this.emitHistoryState();
-      eventBus.emit('ui:notification', { message: `Đã hoàn tác: ${command.description}`, type: 'info' });
+      eventBus.emit('ui:notification', { message: t('history.undoneToast', { desc: command.description }), type: 'info' });
     } finally {
       this.isExecuting = false;
     }
@@ -74,7 +75,7 @@ export class HistoryManager implements ISubsystem {
       command.execute();
       this.undoStack.push(command);
       this.emitHistoryState();
-      eventBus.emit('ui:notification', { message: `Làm lại: ${command.description}`, type: 'info' });
+      eventBus.emit('ui:notification', { message: t('history.redoneToast', { desc: command.description }), type: 'info' });
     } finally {
       this.isExecuting = false;
     }

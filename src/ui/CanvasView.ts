@@ -3,6 +3,7 @@ import { canvasEngine } from '../systems/canvas/CanvasEngine';
 import { layoutEngine } from '../systems/layout/LayoutEngine';
 import { ElementRenderer } from '../systems/elements/ElementRenderer';
 import { eventBus } from '../systems/core/EventBus';
+import { t } from '../systems/i18n/I18nManager';
 
 export class CanvasView {
   private element: HTMLElement;
@@ -45,7 +46,13 @@ export class CanvasView {
       const pageHeader = document.createElement('div');
       pageHeader.className = 'page-header-badge';
       pageHeader.innerHTML = `
-        <span><i class="fa-solid fa-file"></i> Trang ${pageIdx + 1} / ${project.pageCount} (${dims.preset} - ${dims.widthMm}×${dims.heightMm}mm)</span>
+        <span><i class="fa-solid fa-file"></i> ${t('canvas.pageBadge', {
+          current: pageIdx + 1,
+          total: project.pageCount,
+          preset: dims.preset,
+          width: dims.widthMm,
+          height: dims.heightMm,
+        })}</span>
       `;
       pageWrapper.appendChild(pageHeader);
 
@@ -98,10 +105,10 @@ export class CanvasView {
         const resizerBar = document.createElement('div');
         resizerBar.className = 'cv-col-resizer';
         resizerBar.style.left = `${project.theme.leftColumnWidthPercent}%`;
-        resizerBar.title = 'Kéo sang trái hoặc phải để điều chỉnh tỷ lệ 2 cột';
+        resizerBar.title = t('canvas.colResizerTitle');
         resizerBar.innerHTML = `
           <div class="col-resizer-line"></div>
-          <div class="col-resizer-handle" title="Kéo để thay đổi độ rộng 2 cột">
+          <div class="col-resizer-handle" title="${t('canvas.colResizerTitle')}">
             <i class="fa-solid fa-ellipsis-vertical"></i>
           </div>
           <div class="col-resizer-tooltip">${project.theme.leftColumnWidthPercent}% | ${100 - project.theme.leftColumnWidthPercent}%</div>
@@ -166,6 +173,10 @@ export class CanvasView {
     });
 
     eventBus.on('theme:changed', () => {
+      this.renderPages();
+    });
+
+    eventBus.on('i18n:language-changed', () => {
       this.renderPages();
     });
 

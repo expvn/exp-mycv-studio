@@ -1,6 +1,7 @@
 import { ISubsystem } from '../../types/system';
 import { stateManager } from '../core/StateManager';
 import { eventBus } from '../core/EventBus';
+import { t } from '../i18n/I18nManager';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
@@ -42,11 +43,11 @@ export class ExportEngine implements ISubsystem {
    * High-fidelity multi-page PDF Export matching exact page count, order, and dimensions.
    */
   public async exportToPdf(): Promise<void> {
-    eventBus.emit('ui:notification', { message: 'Đang kết xuất file PDF chất lượng cao...', type: 'info' });
+    eventBus.emit('ui:notification', { message: t('export.renderingPdf'), type: 'info' });
 
     const pages = document.querySelectorAll<HTMLElement>('.cv-artboard-page');
     if (pages.length === 0) {
-      eventBus.emit('ui:notification', { message: 'Không tìm thấy trang CV để xuất!', type: 'error' });
+      eventBus.emit('ui:notification', { message: t('export.noPages'), type: 'error' });
       return;
     }
 
@@ -99,11 +100,11 @@ export class ExportEngine implements ISubsystem {
       const fileName = `${project.name || 'CV'}.pdf`;
       pdf.save(fileName);
 
-      eventBus.emit('export:completed', { format: 'pdf', message: `Đã xuất thành công file ${fileName}` });
-      eventBus.emit('ui:notification', { message: `Đã xuất thành công ${fileName}!`, type: 'success' });
+      eventBus.emit('export:completed', { format: 'pdf', message: t('export.pdfSuccess', { fileName }) });
+      eventBus.emit('ui:notification', { message: t('export.pdfSuccess', { fileName }), type: 'success' });
     } catch (err: any) {
       console.error('PDF generation error:', err);
-      eventBus.emit('ui:notification', { message: `Lỗi xuất PDF: ${err.message}`, type: 'error' });
+      eventBus.emit('ui:notification', { message: t('export.pdfError', { error: err.message }), type: 'error' });
     } finally {
       if (canvasContent) canvasContent.style.transform = originalTransform;
       if (prevSelected) stateManager.selectBlock(prevSelected);
@@ -235,7 +236,7 @@ export class ExportEngine implements ISubsystem {
     const pageEl = document.querySelector<HTMLElement>('.cv-artboard-page');
     if (!pageEl) return;
 
-    eventBus.emit('ui:notification', { message: 'Đang kết xuất hình ảnh chất lượng cao...', type: 'info' });
+    eventBus.emit('ui:notification', { message: t('export.renderingImg'), type: 'info' });
 
     stateManager.selectBlock(null);
     const canvasContent = document.querySelector('.cv-canvas-content') as HTMLElement;
@@ -264,9 +265,9 @@ export class ExportEngine implements ISubsystem {
       a.click();
       document.body.removeChild(a);
 
-      eventBus.emit('ui:notification', { message: 'Đã xuất hình ảnh thành công!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('export.imgSuccess'), type: 'success' });
     } catch (e: any) {
-      eventBus.emit('ui:notification', { message: `Lỗi xuất hình ảnh: ${e.message}`, type: 'error' });
+      eventBus.emit('ui:notification', { message: t('export.imgError', { error: e.message }), type: 'error' });
     } finally {
       if (canvasContent) canvasContent.style.transform = originalTransform;
     }
@@ -458,7 +459,7 @@ export class ExportEngine implements ISubsystem {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    eventBus.emit('ui:notification', { message: 'Đã tải file JSON dữ liệu CV!', type: 'success' });
+    eventBus.emit('ui:notification', { message: t('export.jsonSuccess'), type: 'success' });
   }
 }
 

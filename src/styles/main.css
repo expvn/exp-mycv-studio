@@ -4589,3 +4589,38 @@ body.is-flow-dragging-active * {
   color: var(--text-light);
   outline: none;
 }
+
+/* ============================================================================
+   v1.8.0: MULTI-LANGUAGE SELECTOR & COMPACT TOPBAR REFINEMENTS
+   ============================================================================ */
+.app-topbar {
+  padding: 0 12px;
+}
+
+.topbar-left,
+.topbar-center,
+.topbar-right {
+  gap: 8px;
+}
+
+.project-name-input {
+  width: 145px;
+}
+
+.app-topbar .btn {
+  padding: 6px 10px;
+}
+
+.lang-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #94A3B8;
+  font-size: 13px;
+}
+
+.lang-selector .topbar-select {
+  padding: 4px 6px;
+  font-size: 12px;
+  min-width: 108px;
+}

@@ -22,7 +22,8 @@ import {
   QuoteItem,
 } from '../types/cv';
 import { MarkdownParser } from '../utils/markdownParser';
-import { FONT_OPTIONS, FontOption, THEME_PRESETS, ThemePreset, themeManager } from '../systems/theme/ThemeManager';
+import { getLocalizedFontOptions, FontOption, getLocalizedThemePresets, themeManager } from '../systems/theme/ThemeManager';
+import { t } from '../systems/i18n/I18nManager';
 
 export class RightInspector {
   private element: HTMLElement;
@@ -47,7 +48,7 @@ export class RightInspector {
     // Resizer handle for drag-to-resize (on left edge)
     this.resizerElement = document.createElement('div');
     this.resizerElement.className = 'inspector-resizer-handle';
-    this.resizerElement.title = 'Kéo chuột sang trái hoặc phải để điều chỉnh độ rộng bảng thuộc tính';
+    this.resizerElement.title = t('inspector.resizerTooltip');
     this.element.appendChild(this.resizerElement);
 
     // Inner scrollable content container
@@ -147,13 +148,15 @@ export class RightInspector {
   private renderDocumentOverview(): void {
     const project = stateManager.getProject();
     const dims = project.pageDimensions;
+    const fontOptions = getLocalizedFontOptions();
+    const themePresets = getLocalizedThemePresets();
 
     this.contentContainer.innerHTML = `
       <div class="inspector-header">
         <div style="display: flex; align-items: center; gap: 8px;">
-          <h3><i class="fa-solid fa-sliders"></i> Thuộc tính CV</h3>
+          <h3><i class="fa-solid fa-sliders"></i> ${t('inspector.cvPropsTitle')}</h3>
         </div>
-        <button id="btn-collapse-inspector" class="btn-panel-header-action" title="Thu gọn panel phải (Ẩn về bên phải)">
+        <button id="btn-collapse-inspector" class="btn-panel-header-action" title="${t('inspector.collapseTooltip')}">
           <i class="fa-solid fa-chevron-right"></i>
         </button>
       </div>
@@ -161,76 +164,76 @@ export class RightInspector {
       <div class="inspector-body">
         <!-- 1. Page Dimensions & Page Management -->
         <div class="inspector-section">
-          <h4><i class="fa-solid fa-file-lines"></i> Trang tài liệu</h4>
+          <h4><i class="fa-solid fa-file-lines"></i> ${t('inspector.docPagesTitle')}</h4>
           <div class="prop-row">
-            <span class="prop-label">Khổ trang:</span>
+            <span class="prop-label">${t('inspector.pageSizeLabel')}</span>
             <span class="prop-val-badge">${dims.preset} (${dims.widthMm} × ${dims.heightMm} mm)</span>
           </div>
           <div class="prop-row">
-            <span class="prop-label">Số trang:</span>
-            <span class="prop-val-badge prop-val-badge-page-count">${project.pageCount} trang</span>
+            <span class="prop-label">${t('inspector.pageCountLabel')}</span>
+            <span class="prop-val-badge prop-val-badge-page-count">${t('inspector.pageCountVal', { count: project.pageCount })}</span>
           </div>
           
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
             <button id="btn-add-page" class="btn btn-secondary-sm">
-              <i class="fa-solid fa-plus"></i> Thêm trang
+              <i class="fa-solid fa-plus"></i> ${t('inspector.btnAddPage')}
             </button>
             <button id="btn-del-page" class="btn btn-secondary-sm" ${project.pageCount <= 1 ? 'disabled' : ''}>
-              <i class="fa-solid fa-trash-can"></i> Xóa trang
+              <i class="fa-solid fa-trash-can"></i> ${t('inspector.btnDelPage')}
             </button>
           </div>
           <div style="margin-top: 10px;">
             <button id="btn-inspector-new-project" class="btn btn-secondary-sm" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px;">
-              <i class="fa-solid fa-file-circle-plus" style="color: var(--primary-accent);"></i> Khởi tạo CV mới từ mẫu
+              <i class="fa-solid fa-file-circle-plus" style="color: var(--primary-accent);"></i> ${t('inspector.btnNewFromTemplate')}
             </button>
           </div>
         </div>
 
         <!-- 1.5. Column Split Setting -->
         <div class="inspector-section">
-          <h4><i class="fa-solid fa-table-columns"></i> Bố cục 2 Cột</h4>
+          <h4><i class="fa-solid fa-table-columns"></i> ${t('inspector.colSplitTitle')}</h4>
           <div class="form-group-sm">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-              <label style="margin: 0;">Độ rộng Cột Trái / Phải:</label>
+              <label style="margin: 0;">${t('inspector.colSplitLabel')}</label>
               <span id="col-split-val-badge" class="prop-val-badge" style="font-weight: 700; color: var(--primary-accent);">${project.theme.leftColumnWidthPercent}% | ${100 - project.theme.leftColumnWidthPercent}%</span>
             </div>
             <input type="range" id="doc-prop-col-split" min="20" max="80" value="${project.theme.leftColumnWidthPercent}" class="pane-slider" style="width: 100%;" />
             <div style="display: flex; justify-content: space-between; font-size: 10px; color: #94A3B8; margin-top: 2px;">
-              <span>Trái hẹp (20%)</span>
-              <span>Cân bằng (50%)</span>
-              <span>Trái rộng (80%)</span>
+              <span>${t('inspector.colSplitNarrow')}</span>
+              <span>${t('inspector.colSplitBalanced')}</span>
+              <span>${t('inspector.colSplitWide')}</span>
             </div>
           </div>
           <p style="font-size: 11px; color: #64748B; margin-top: 6px; line-height: 1.4;">
-            <i class="fa-solid fa-circle-info" style="color: var(--primary-accent);"></i> Bạn có thể kéo trực tiếp thanh phân cách giữa 2 cột trên trang CV để điều chỉnh nhanh.
+            <i class="fa-solid fa-circle-info" style="color: var(--primary-accent);"></i> ${t('inspector.colSplitHint')}
           </p>
         </div>
 
         <!-- 2. Typography Settings -->
         <div class="inspector-section">
-          <h4><i class="fa-solid fa-font"></i> Kiểu chữ & Typography</h4>
+          <h4><i class="fa-solid fa-font"></i> ${t('inspector.typoTitle')}</h4>
           
           <div class="form-group-sm">
-            <label>Font tiêu đề (Headings):</label>
+            <label>${t('inspector.fontHeadingsLabel')}</label>
             <select id="doc-prop-font-headings" class="prop-select">
-              ${FONT_OPTIONS.map((f: FontOption) => `<option value="${f.id}" ${project.theme.fontHeadings === f.id ? 'selected' : ''}>${f.name}</option>`).join('')}
+              ${fontOptions.map((f: FontOption) => `<option value="${f.id}" ${project.theme.fontHeadings === f.id ? 'selected' : ''}>${f.name}</option>`).join('')}
             </select>
           </div>
 
           <div class="form-group-sm" style="margin-top: 8px;">
-            <label>Font nội dung (Body text):</label>
+            <label>${t('inspector.fontBodyLabel')}</label>
             <select id="doc-prop-font-body" class="prop-select">
-              ${FONT_OPTIONS.map((f: FontOption) => `<option value="${f.id}" ${project.theme.fontBody === f.id ? 'selected' : ''}>${f.name}</option>`).join('')}
+              ${fontOptions.map((f: FontOption) => `<option value="${f.id}" ${project.theme.fontBody === f.id ? 'selected' : ''}>${f.name}</option>`).join('')}
             </select>
           </div>
 
           <div class="prop-grid-2" style="margin-top: 8px;">
             <div class="form-group-sm">
-              <label>Cỡ chữ gốc (px):</label>
+              <label>${t('inspector.baseFontSizeLabel')}</label>
               <input type="number" id="doc-prop-base-font-size" class="prop-input" value="${project.theme.baseFontSize || 12}" min="9" max="22" />
             </div>
             <div class="form-group-sm">
-              <label>Giãn dòng:</label>
+              <label>${t('inspector.lineHeightLabel')}</label>
               <input type="number" id="doc-prop-line-height" class="prop-input" value="${project.theme.spacingLineHeight || 1.45}" step="0.05" min="1.1" max="2.2" />
             </div>
           </div>
@@ -239,60 +242,60 @@ export class RightInspector {
         <!-- 3. Granular Color Settings with Swatch, Hex & Copy -->
         <div class="inspector-section">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-            <h4><i class="fa-solid fa-palette"></i> Thiết lập màu sắc chi tiết</h4>
+            <h4><i class="fa-solid fa-palette"></i> ${t('inspector.colorDetailTitle')}</h4>
           </div>
           <p class="inspector-hint-text" style="margin-bottom: 10px;">
-            Tùy chỉnh màu sắc độc lập cho từng thành phần văn bản trên toàn bộ CV. Bạn có thể sao chép hoặc dán mã màu HEX dễ dàng.
+            ${t('inspector.colorDetailHint')}
           </p>
 
           <div class="color-controls-stack" style="display: flex; flex-direction: column; gap: 8px;">
             ${this.renderColorControl({
               id: 'doc-color-heading',
-              label: '1. Màu tiêu đề chính (Headings)',
+              label: t('inspector.color1Label'),
               value: project.theme.headingColor || project.theme.primaryColor || '#B07060',
-              hint: 'Tên họ, tên đề mục lớn',
+              hint: t('inspector.color1Hint'),
             })}
 
             ${this.renderColorControl({
               id: 'doc-color-subheading',
-              label: '2. Màu tiêu đề phụ (Subheadings)',
+              label: t('inspector.color2Label'),
               value: project.theme.subheadingColor || project.theme.primaryColor || '#8C4E40',
-              hint: 'Tên công ty, trường học, dự án',
+              hint: t('inspector.color2Hint'),
             })}
 
             ${this.renderColorControl({
               id: 'doc-color-bold',
-              label: '3. Màu chữ đậm (Bold Text)',
+              label: t('inspector.color3Label'),
               value: project.theme.boldTextColor || project.theme.textColor || '#1E1917',
-              hint: 'Từ khóa, kỹ năng chính',
+              hint: t('inspector.color3Hint'),
             })}
 
             ${this.renderColorControl({
               id: 'doc-color-body',
-              label: '4. Màu chữ thường (Body Text)',
+              label: t('inspector.color4Label'),
               value: project.theme.textColor || '#2D2725',
-              hint: 'Đoạn văn, mô tả công việc',
+              hint: t('inspector.color4Hint'),
             })}
 
             ${this.renderColorControl({
               id: 'doc-color-light',
-              label: '5. Màu chữ phụ / Nhạt (Light/Meta)',
+              label: t('inspector.color5Label'),
               value: project.theme.textLight || '#7A6E6A',
-              hint: 'Ngày tháng, địa điểm, ghi chú',
+              hint: t('inspector.color5Hint'),
             })}
 
             ${this.renderColorControl({
               id: 'doc-color-primary',
-              label: '6. Màu điểm nhấn (Primary Accent)',
+              label: t('inspector.color6Label'),
               value: project.theme.primaryColor || '#B07060',
-              hint: 'Biểu tượng, đường kẻ, huy hiệu',
+              hint: t('inspector.color6Hint'),
             })}
 
             ${this.renderColorControl({
               id: 'doc-color-bg',
-              label: '7. Màu nền trang CV (Paper/Canvas)',
+              label: t('inspector.color7Label'),
               value: project.theme.bgColor || '#FFFFFF',
-              hint: 'Màu nền trang giấy khi in ấn',
+              hint: t('inspector.color7Hint'),
             })}
           </div>
         </div>
@@ -300,22 +303,22 @@ export class RightInspector {
         <!-- 4. Theme Presets Gallery (24 Curated Palettes) -->
         <div class="inspector-section">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-            <h4><i class="fa-solid fa-swatchbook"></i> Bảng màu Preset (${THEME_PRESETS.length} phối màu)</h4>
+            <h4><i class="fa-solid fa-swatchbook"></i> ${t('inspector.presetsGalleryTitle', { count: themePresets.length })}</h4>
           </div>
           <p class="inspector-hint-text" style="margin-bottom: 8px;">
-            Chọn nhanh bộ phối màu chuyên nghiệp đã được thiết kế sẵn (1-click đổi màu toàn diện):
+            ${t('inspector.presetsGalleryHint')}
           </p>
           <div class="theme-presets-gallery">
-            ${THEME_PRESETS.map(
+            ${themePresets.map(
               (p) => `
               <div class="preset-color-card ${project.theme.id === p.id ? 'is-active' : ''}" data-preset-id="${p.id}" title="${p.name}: ${p.desc}">
                 <div class="preset-swatches-strip">
-                  <span style="background: ${p.primary};" title="Điểm nhấn: ${p.primary}"></span>
-                  <span style="background: ${p.heading};" title="Tiêu đề: ${p.heading}"></span>
-                  <span style="background: ${p.subheading};" title="Tiêu đề phụ: ${p.subheading}"></span>
-                  <span style="background: ${p.bold};" title="Chữ đậm: ${p.bold}"></span>
-                  <span style="background: ${p.body};" title="Chữ thường: ${p.body}"></span>
-                  <span style="background: ${p.bg}; border: 1px solid #E2E8F0;" title="Nền: ${p.bg}"></span>
+                  <span style="background: ${p.primary};" title="${t('inspector.swatchAccent', { hex: p.primary })}"></span>
+                  <span style="background: ${p.heading};" title="${t('inspector.swatchHeading', { hex: p.heading })}"></span>
+                  <span style="background: ${p.subheading};" title="${t('inspector.swatchSubheading', { hex: p.subheading })}"></span>
+                  <span style="background: ${p.bold};" title="${t('inspector.swatchBold', { hex: p.bold })}"></span>
+                  <span style="background: ${p.body};" title="${t('inspector.swatchBody', { hex: p.body })}"></span>
+                  <span style="background: ${p.bg}; border: 1px solid #E2E8F0;" title="${t('inspector.swatchBg', { hex: p.bg })}"></span>
                 </div>
                 <div class="preset-card-info">
                   <span class="preset-card-name">${p.name}</span>
@@ -330,19 +333,16 @@ export class RightInspector {
 
         <!-- 5. Instructions & Avatar -->
         <div class="inspector-section">
-          <h4><i class="fa-solid fa-info-circle"></i> Hướng dẫn thao tác</h4>
+          <h4><i class="fa-solid fa-info-circle"></i> ${t('inspector.guideTitle')}</h4>
           <p class="inspector-hint-text">
-            • <strong>Chỉnh sửa nội dung:</strong> Nhấp vào bất kỳ khối nào trên CV để mở danh sách quản lý các mục (thêm, sửa, xóa, chỉnh tiến trình...) tại đây.<br>
-            • <strong>Sửa chữ trực tiếp:</strong> Nhấp đúp hoặc bấm vào chữ trên trang CV để gõ nhanh.<br>
-            • <strong>Ảnh đại diện:</strong> Bấm vào ảnh trên CV hoặc nút dưới đây để đổi ảnh, bo góc, chỉnh vị trí.<br>
-            • <strong>Kéo cỡ trang:</strong> Nhấn nút cắt viền (Artboard) trên thanh menu để kéo viền cỡ trang như Illustrator.
+            ${t('inspector.guideItems')}
           </p>
         </div>
 
         <div class="inspector-section">
-          <h4><i class="fa-solid fa-user-gear"></i> Thiết lập ảnh đại diện</h4>
+          <h4><i class="fa-solid fa-user-gear"></i> ${t('inspector.avatarSectionTitle')}</h4>
           <button id="btn-open-avatar-settings" class="btn btn-secondary-sm" style="width: 100%;">
-            <i class="fa-solid fa-image"></i> Tùy chỉnh ảnh đại diện & Kiểu dáng
+            <i class="fa-solid fa-image"></i> ${t('inspector.btnAvatarSettings')}
           </button>
         </div>
       </div>
@@ -350,14 +350,14 @@ export class RightInspector {
 
     this.element.querySelector('#btn-add-page')?.addEventListener('click', () => {
       const newPageIdx = stateManager.addPage();
-      eventBus.emit('ui:notification', { message: `Đã thêm Trang ${newPageIdx + 1}`, type: 'success' });
+      eventBus.emit('ui:notification', { message: t('inspector.pageAddedToast', { page: newPageIdx + 1 }), type: 'success' });
     });
 
     this.element.querySelector('#btn-del-page')?.addEventListener('click', () => {
       const count = stateManager.getProject().pageCount;
-      if (count > 1 && confirm(`Bạn có chắc muốn xóa trang cuối cùng (Trang ${count})?`)) {
+      if (count > 1 && confirm(t('inspector.delPageConfirm', { count }))) {
         stateManager.deletePage(count - 1);
-        eventBus.emit('ui:notification', { message: `Đã xóa Trang ${count}`, type: 'info' });
+        eventBus.emit('ui:notification', { message: t('inspector.pageDeletedToast', { count }), type: 'info' });
       }
     });
 
@@ -446,147 +446,147 @@ export class RightInspector {
     switch (type) {
       case 'skills':
         return [
-          { id: 'detailed-list', name: 'Danh sách mô tả chi tiết (Tên + Mô tả gạch đầu dòng)' },
-          { id: 'progress-bars', name: 'Thanh tiến trình (Progress Bar)' },
-          { id: 'tags', name: 'Thẻ từ khóa huy hiệu (Tags / Badges)' },
-          { id: 'cards', name: 'Dạng thẻ lưới (Grid Cards)' },
-          { id: 'two-column', name: 'Lưới 2 cột thanh tiến trình' },
-          { id: 'stars', name: 'Đánh giá số sao (Stars ★★★★★)' },
-          { id: 'dots', name: 'Chấm tròn cấp độ (Dots ●●●●○)' },
-          { id: 'list', name: 'Danh sách kiểm tra (Checklist)' },
-          { id: 'key-value', name: 'Cặp Khóa - Giá trị (Key-Value)' },
-          { id: 'timeline', name: 'Bậc cấp độ (Milestones)' },
+          { id: 'detailed-list', name: t('display.skills.detailed-list') },
+          { id: 'progress-bars', name: t('display.skills.progress-bars') },
+          { id: 'tags', name: t('display.skills.tags') },
+          { id: 'cards', name: t('display.skills.cards') },
+          { id: 'two-column', name: t('display.skills.two-column') },
+          { id: 'stars', name: t('display.skills.stars') },
+          { id: 'dots', name: t('display.skills.dots') },
+          { id: 'list', name: t('display.skills.list') },
+          { id: 'key-value', name: t('display.skills.key-value') },
+          { id: 'timeline', name: t('display.skills.timeline') },
         ];
       case 'experience':
         return [
-          { id: 'timeline', name: 'Dòng thời gian dọc (Timeline)' },
-          { id: 'cards', name: 'Dạng thẻ hộp viền (Cards)' },
-          { id: 'compact-list', name: 'Danh sách tinh gọn (Compact List)' },
-          { id: 'two-column', name: 'Bố cục 2 cột (Thời gian | Nội dung)' },
-          { id: 'minimal', name: 'Tối giản không viền (Minimal)' },
+          { id: 'timeline', name: t('display.experience.timeline') },
+          { id: 'cards', name: t('display.experience.cards') },
+          { id: 'compact-list', name: t('display.experience.compact-list') },
+          { id: 'two-column', name: t('display.experience.two-column') },
+          { id: 'minimal', name: t('display.experience.minimal') },
         ];
       case 'education':
         return [
-          { id: 'timeline', name: 'Dòng thời gian dọc (Timeline)' },
-          { id: 'cards', name: 'Dạng thẻ hộp viền (Cards)' },
-          { id: 'compact-list', name: 'Danh sách tinh gọn (Compact List)' },
-          { id: 'two-column', name: 'Bố cục 2 cột (Trường | Bằng cấp)' },
-          { id: 'minimal', name: 'Tối giản không viền (Minimal)' },
+          { id: 'timeline', name: t('display.education.timeline') },
+          { id: 'cards', name: t('display.education.cards') },
+          { id: 'compact-list', name: t('display.education.compact-list') },
+          { id: 'two-column', name: t('display.education.two-column') },
+          { id: 'minimal', name: t('display.education.minimal') },
         ];
       case 'contact':
         return [
-          { id: 'list', name: 'Danh sách dọc (Standard List)' },
-          { id: 'grid-2', name: 'Lưới 2 cột (2-Column Grid)' },
-          { id: 'grid-3', name: 'Lưới 3 cột ngang (3-Column Grid)' },
-          { id: 'inline-badges', name: 'Hàng thẻ huy hiệu (Inline Badges)' },
-          { id: 'minimal', name: 'Tối giản (Minimal)' },
+          { id: 'list', name: t('display.contact.list') },
+          { id: 'grid-2', name: t('display.contact.grid-2') },
+          { id: 'grid-3', name: t('display.contact.grid-3') },
+          { id: 'inline-badges', name: t('display.contact.inline-badges') },
+          { id: 'minimal', name: t('display.contact.minimal') },
         ];
       case 'projects':
         return [
-          { id: 'cards', name: 'Dạng thẻ dự án (Project Cards)' },
-          { id: 'detailed-list', name: 'Danh sách chi tiết (Detailed List)' },
-          { id: 'two-column', name: 'Lưới 2 cột dự án' },
-          { id: 'timeline', name: 'Dòng thời gian dự án (Timeline)' },
+          { id: 'cards', name: t('display.projects.cards') },
+          { id: 'detailed-list', name: t('display.projects.detailed-list') },
+          { id: 'two-column', name: t('display.projects.two-column') },
+          { id: 'timeline', name: t('display.projects.timeline') },
         ];
       case 'certifications':
         return [
-          { id: 'list', name: 'Danh sách tiêu chuẩn (List)' },
-          { id: 'cards', name: 'Dạng thẻ chứng chỉ (Badge Cards)' },
-          { id: 'grid-2', name: 'Lưới 2 cột (2-Column Grid)' },
-          { id: 'timeline', name: 'Dòng thời gian (Timeline)' },
+          { id: 'list', name: t('display.certifications.list') },
+          { id: 'cards', name: t('display.certifications.cards') },
+          { id: 'grid-2', name: t('display.certifications.grid-2') },
+          { id: 'timeline', name: t('display.certifications.timeline') },
         ];
       case 'languages':
         return [
-          { id: 'key-value', name: 'Cặp Khóa - Giá trị chuẩn ATS' },
-          { id: 'progress-bars', name: 'Thanh tiến trình phần trăm' },
-          { id: 'dots', name: 'Chấm tròn cấp độ (5-Dots)' },
-          { id: 'tags', name: 'Thẻ huy hiệu (Tag Badges)' },
+          { id: 'key-value', name: t('display.languages.key-value') },
+          { id: 'progress-bars', name: t('display.languages.progress-bars') },
+          { id: 'dots', name: t('display.languages.dots') },
+          { id: 'tags', name: t('display.languages.tags') },
         ];
       case 'awards':
         return [
-          { id: 'list', name: 'Danh sách biểu tượng (Standard List)' },
-          { id: 'cards', name: 'Dạng thẻ vinh danh (Award Cards)' },
-          { id: 'grid-2', name: 'Lưới 2 cột (2-Column Grid)' },
-          { id: 'timeline', name: 'Dòng thời gian (Timeline)' },
+          { id: 'list', name: t('display.awards.list') },
+          { id: 'cards', name: t('display.awards.cards') },
+          { id: 'grid-2', name: t('display.awards.grid-2') },
+          { id: 'timeline', name: t('display.awards.timeline') },
         ];
       case 'header':
         return [
-          { id: 'classic-left', name: 'Cổ điển (Chữ bên trái, Avatar bên phải)' },
-          { id: 'centered', name: 'Căn giữa đối xứng (Centered)' },
-          { id: 'modern-banner', name: 'Dải màu biểu ngữ (Modern Banner)' },
-          { id: 'no-avatar', name: 'Chuẩn ATS (Không ảnh, tinh gọn)' },
-          { id: 'compact-inline', name: 'Thanh ngang tinh gọn (Compact Inline)' },
+          { id: 'classic-left', name: t('display.header.classic-left') },
+          { id: 'centered', name: t('display.header.centered') },
+          { id: 'modern-banner', name: t('display.header.modern-banner') },
+          { id: 'no-avatar', name: t('display.header.no-avatar') },
+          { id: 'compact-inline', name: t('display.header.compact-inline') },
         ];
       case 'summary':
         return [
-          { id: 'callout-box', name: 'Khung hộp trích dẫn nổi bật (Callout Box)' },
-          { id: 'paragraph', name: 'Đoạn văn bản tiêu chuẩn (Paragraph)' },
-          { id: 'minimal', name: 'Tối giản không viền (Minimal)' },
+          { id: 'callout-box', name: t('display.summary.callout-box') },
+          { id: 'paragraph', name: t('display.summary.paragraph') },
+          { id: 'minimal', name: t('display.summary.minimal') },
         ];
       case 'publications':
         return [
-          { id: 'list', name: 'Danh sách bài báo chuẩn học thuật (List)' },
-          { id: 'cards', name: 'Dạng thẻ xuất bản (Cards)' },
-          { id: 'detailed-list', name: 'Danh sách kèm trích dẫn (Detailed List)' },
+          { id: 'list', name: t('display.publications.list') },
+          { id: 'cards', name: t('display.publications.cards') },
+          { id: 'detailed-list', name: t('display.publications.detailed-list') },
         ];
       case 'references':
         return [
-          { id: 'cards', name: 'Dạng thẻ danh thiếp (Referee Cards)' },
-          { id: 'grid-2', name: 'Lưới 2 cột (2-Column Grid)' },
-          { id: 'list', name: 'Danh sách liên hệ (List)' },
+          { id: 'cards', name: t('display.references.cards') },
+          { id: 'grid-2', name: t('display.references.grid-2') },
+          { id: 'list', name: t('display.references.list') },
         ];
       case 'interests':
         return [
-          { id: 'tags', name: 'Đám mây từ khóa biểu tượng (Tags Cloud)' },
-          { id: 'cards', name: 'Thẻ sở thích (Cards)' },
-          { id: 'list', name: 'Danh sách gạch đầu dòng (List)' },
+          { id: 'tags', name: t('display.interests.tags') },
+          { id: 'cards', name: t('display.interests.cards') },
+          { id: 'list', name: t('display.interests.list') },
         ];
       case 'volunteering':
         return [
-          { id: 'timeline', name: 'Dòng thời gian hoạt động (Timeline)' },
-          { id: 'cards', name: 'Dạng thẻ hoạt động (Cards)' },
-          { id: 'list', name: 'Danh sách gạch đầu dòng (List)' },
+          { id: 'timeline', name: t('display.volunteering.timeline') },
+          { id: 'cards', name: t('display.volunteering.cards') },
+          { id: 'list', name: t('display.volunteering.list') },
         ];
       case 'list':
         return [
-          { id: 'list', name: 'Gạch đầu dòng tiêu chuẩn (Bullet List)' },
-          { id: 'compact-list', name: 'Danh sách gạch đầu dòng tinh gọn (Compact List)' },
-          { id: 'grid-2', name: 'Lưới 2 cột (2 Columns)' },
-          { id: 'tags', name: 'Thẻ huy hiệu (Tag Badges)' },
+          { id: 'list', name: t('display.list.list') },
+          { id: 'compact-list', name: t('display.list.compact-list') },
+          { id: 'grid-2', name: t('display.list.grid-2') },
+          { id: 'tags', name: t('display.list.tags') },
         ];
       case 'checklist':
         return [
-          { id: 'checklist', name: 'Danh sách việc cần làm (Checklist)' },
-          { id: 'cards', name: 'Dạng thẻ nhiệm vụ (Task Cards)' },
-          { id: 'grid-2', name: 'Lưới 2 cột (2 Columns)' },
+          { id: 'checklist', name: t('display.checklist.checklist') },
+          { id: 'cards', name: t('display.checklist.cards') },
+          { id: 'grid-2', name: t('display.checklist.grid-2') },
         ];
       case 'numbered-list':
         return [
-          { id: 'numbered', name: 'Số thứ tự tiêu chuẩn (1, 2, 3...)' },
-          { id: 'steps', name: 'Quy trình các bước (Process Steps)' },
-          { id: 'timeline', name: 'Dòng tiến trình số (Timeline)' },
+          { id: 'numbered', name: t('display.numbered-list.numbered') },
+          { id: 'steps', name: t('display.numbered-list.steps') },
+          { id: 'timeline', name: t('display.numbered-list.timeline') },
         ];
       case 'hierarchy':
         return [
-          { id: 'tree', name: 'Sơ đồ hình cây phân cấp (Tree View)' },
-          { id: 'levels', name: 'Khối cấp bậc xếp tầng (Level Blocks)' },
-          { id: 'cards', name: 'Thẻ phòng ban / Đội ngũ (Cards)' },
+          { id: 'tree', name: t('display.hierarchy.tree') },
+          { id: 'levels', name: t('display.hierarchy.levels') },
+          { id: 'cards', name: t('display.hierarchy.cards') },
         ];
       case 'table':
         return [
-          { id: 'striped', name: 'Bảng sọc dòng xen kẽ (Zebra Striped)' },
-          { id: 'cards', name: 'Bảng viền lưới đầy đủ (Bordered Grid)' },
-          { id: 'minimal', name: 'Bảng tối giản (Clean Minimal)' },
+          { id: 'striped', name: t('display.table.striped') },
+          { id: 'cards', name: t('display.table.cards') },
+          { id: 'minimal', name: t('display.table.minimal') },
         ];
       case 'quote':
         return [
-          { id: 'callout-box', name: 'Khung hộp trích dẫn nổi bật (Callout Box)' },
-          { id: 'cards', name: 'Thẻ đánh giá chuyên gia (Testimonial Card)' },
-          { id: 'minimal', name: 'Tối giản thanh lịch (Minimal Border)' },
+          { id: 'callout-box', name: t('display.quote.callout-box') },
+          { id: 'cards', name: t('display.quote.cards') },
+          { id: 'minimal', name: t('display.quote.minimal') },
         ];
       default:
         return [
-          { id: 'list', name: 'Mặc định (Standard)' },
+          { id: 'list', name: t('display.default') },
         ];
     }
   }
@@ -595,6 +595,7 @@ export class RightInspector {
     const isFreeform = stateManager.getProject().layoutMode === 'freeform';
     const content = stateManager.getContent();
     const displayModes = this.getDisplayModesForBlockType(block.type);
+    const fontOptions = getLocalizedFontOptions();
 
     this.contentContainer.innerHTML = `
       <div class="inspector-header">
@@ -603,8 +604,8 @@ export class RightInspector {
           <h3 style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${block.title}</h3>
         </div>
         <div class="inspector-header-actions" style="display: flex; align-items: center; gap: 6px;">
-          <button id="btn-close-inspector" class="btn-close-sm" title="Bỏ chọn">&times;</button>
-          <button id="btn-collapse-inspector" class="btn-panel-header-action" title="Thu gọn panel phải (Ẩn về bên phải)">
+          <button id="btn-close-inspector" class="btn-close-sm" title="${t('inspector.deselectTooltip')}">&times;</button>
+          <button id="btn-collapse-inspector" class="btn-panel-header-action" title="${t('inspector.collapseTooltip')}">
             <i class="fa-solid fa-chevron-right"></i>
           </button>
         </div>
@@ -613,59 +614,59 @@ export class RightInspector {
       <div class="inspector-body">
         <!-- 1. Block Settings -->
         <div class="inspector-section">
-          <h4><i class="fa-solid fa-sliders"></i> Thiết lập khối</h4>
+          <h4><i class="fa-solid fa-sliders"></i> ${t('inspector.blockSettingsTitle')}</h4>
           <div class="form-group-sm">
-            <label>Tiêu đề hiển thị:</label>
+            <label>${t('inspector.blockDisplayTitle')}</label>
             <input type="text" id="prop-block-title" class="prop-input" value="${block.title}" />
           </div>
 
           <div class="form-group-sm" style="margin-top: 8px;">
-            <label>Biểu tượng khối (Icon):</label>
+            <label>${t('inspector.blockIconLabel')}</label>
             <div style="display: flex; gap: 6px; align-items: center;">
               <span id="preview-block-icon" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: #F1F5F9; border-radius: 4px; border: 1px solid #CBD5E1; color: var(--primary-accent); flex-shrink: 0; font-size: 13px;">
                 <i class="fa-solid ${block.icon || 'fa-cube'}"></i>
               </span>
               <select id="prop-block-icon" class="prop-select" style="flex: 1;">
-                <option value="fa-paragraph" ${block.icon === 'fa-paragraph' ? 'selected' : ''}>Đoạn văn (fa-paragraph)</option>
-                <option value="fa-file-lines" ${block.icon === 'fa-file-lines' ? 'selected' : ''}>Văn bản (fa-file-lines)</option>
-                <option value="fa-star" ${block.icon === 'fa-star' ? 'selected' : ''}>Ngôi sao / Nổi bật (fa-star)</option>
-                <option value="fa-bolt" ${block.icon === 'fa-bolt' ? 'selected' : ''}>Tia sét / Điểm mạnh (fa-bolt)</option>
-                <option value="fa-bullseye" ${block.icon === 'fa-bullseye' ? 'selected' : ''}>Mục tiêu (fa-bullseye)</option>
-                <option value="fa-lightbulb" ${block.icon === 'fa-lightbulb' ? 'selected' : ''}>Ý tưởng / Sáng tạo (fa-lightbulb)</option>
-                <option value="fa-award" ${block.icon === 'fa-award' ? 'selected' : ''}>Thành tựu (fa-award)</option>
-                <option value="fa-briefcase" ${block.icon === 'fa-briefcase' ? 'selected' : ''}>Công việc (fa-briefcase)</option>
-                <option value="fa-graduation-cap" ${block.icon === 'fa-graduation-cap' ? 'selected' : ''}>Học vấn (fa-graduation-cap)</option>
-                <option value="fa-microscope" ${block.icon === 'fa-microscope' ? 'selected' : ''}>Nghiên cứu / Kỹ năng (fa-microscope)</option>
-                <option value="fa-code" ${block.icon === 'fa-code' ? 'selected' : ''}>Lập trình (fa-code)</option>
-                <option value="fa-pen-nib" ${block.icon === 'fa-pen-nib' ? 'selected' : ''}>Thiết kế (fa-pen-nib)</option>
-                <option value="fa-list-ul" ${block.icon === 'fa-list-ul' ? 'selected' : ''}>Danh sách (fa-list-ul)</option>
-                <option value="fa-list-check" ${block.icon === 'fa-list-check' ? 'selected' : ''}>Hộp kiểm (fa-list-check)</option>
-                <option value="fa-list-ol" ${block.icon === 'fa-list-ol' ? 'selected' : ''}>Số thứ tự (fa-list-ol)</option>
-                <option value="fa-sitemap" ${block.icon === 'fa-sitemap' ? 'selected' : ''}>Phân cấp (fa-sitemap)</option>
-                <option value="fa-table" ${block.icon === 'fa-table' ? 'selected' : ''}>Bảng dữ liệu (fa-table)</option>
-                <option value="fa-quote-left" ${block.icon === 'fa-quote-left' ? 'selected' : ''}>Trích dẫn (fa-quote-left)</option>
-                <option value="fa-folder-open" ${block.icon === 'fa-folder-open' ? 'selected' : ''}>Dự án (fa-folder-open)</option>
-                <option value="fa-hand-holding-heart" ${block.icon === 'fa-hand-holding-heart' ? 'selected' : ''}>Hoạt động xã hội (fa-hand-holding-heart)</option>
-                <option value="fa-heart" ${block.icon === 'fa-heart' ? 'selected' : ''}>Sở thích (fa-heart)</option>
-                <option value="fa-gem" ${block.icon === 'fa-gem' ? 'selected' : ''}>Giá trị cốt lõi (fa-gem)</option>
-                <option value="fa-compass" ${block.icon === 'fa-compass' ? 'selected' : ''}>Định hướng (fa-compass)</option>
-                <option value="fa-user-tie" ${block.icon === 'fa-user-tie' ? 'selected' : ''}>Chuyên gia (fa-user-tie)</option>
-                <option value="fa-cube" ${block.icon === 'fa-cube' ? 'selected' : ''}>Khối cơ bản (fa-cube)</option>
+                <option value="fa-paragraph" ${block.icon === 'fa-paragraph' ? 'selected' : ''}>${t('icon.paragraph')}</option>
+                <option value="fa-file-lines" ${block.icon === 'fa-file-lines' ? 'selected' : ''}>${t('icon.fileLines')}</option>
+                <option value="fa-star" ${block.icon === 'fa-star' ? 'selected' : ''}>${t('icon.star')}</option>
+                <option value="fa-bolt" ${block.icon === 'fa-bolt' ? 'selected' : ''}>${t('icon.bolt')}</option>
+                <option value="fa-bullseye" ${block.icon === 'fa-bullseye' ? 'selected' : ''}>${t('icon.bullseye')}</option>
+                <option value="fa-lightbulb" ${block.icon === 'fa-lightbulb' ? 'selected' : ''}>${t('icon.lightbulb')}</option>
+                <option value="fa-award" ${block.icon === 'fa-award' ? 'selected' : ''}>${t('icon.award')}</option>
+                <option value="fa-briefcase" ${block.icon === 'fa-briefcase' ? 'selected' : ''}>${t('icon.briefcase')}</option>
+                <option value="fa-graduation-cap" ${block.icon === 'fa-graduation-cap' ? 'selected' : ''}>${t('icon.graduationCap')}</option>
+                <option value="fa-microscope" ${block.icon === 'fa-microscope' ? 'selected' : ''}>${t('icon.microscope')}</option>
+                <option value="fa-code" ${block.icon === 'fa-code' ? 'selected' : ''}>${t('icon.code')}</option>
+                <option value="fa-pen-nib" ${block.icon === 'fa-pen-nib' ? 'selected' : ''}>${t('icon.penNib')}</option>
+                <option value="fa-list-ul" ${block.icon === 'fa-list-ul' ? 'selected' : ''}>${t('icon.listUl')}</option>
+                <option value="fa-list-check" ${block.icon === 'fa-list-check' ? 'selected' : ''}>${t('icon.listCheck')}</option>
+                <option value="fa-list-ol" ${block.icon === 'fa-list-ol' ? 'selected' : ''}>${t('icon.listOl')}</option>
+                <option value="fa-sitemap" ${block.icon === 'fa-sitemap' ? 'selected' : ''}>${t('icon.sitemap')}</option>
+                <option value="fa-table" ${block.icon === 'fa-table' ? 'selected' : ''}>${t('icon.table')}</option>
+                <option value="fa-quote-left" ${block.icon === 'fa-quote-left' ? 'selected' : ''}>${t('icon.quoteLeft')}</option>
+                <option value="fa-folder-open" ${block.icon === 'fa-folder-open' ? 'selected' : ''}>${t('icon.folderOpen')}</option>
+                <option value="fa-hand-holding-heart" ${block.icon === 'fa-hand-holding-heart' ? 'selected' : ''}>${t('icon.handHoldingHeart')}</option>
+                <option value="fa-heart" ${block.icon === 'fa-heart' ? 'selected' : ''}>${t('icon.heart')}</option>
+                <option value="fa-gem" ${block.icon === 'fa-gem' ? 'selected' : ''}>${t('icon.gem')}</option>
+                <option value="fa-compass" ${block.icon === 'fa-compass' ? 'selected' : ''}>${t('icon.compass')}</option>
+                <option value="fa-user-tie" ${block.icon === 'fa-user-tie' ? 'selected' : ''}>${t('icon.userTie')}</option>
+                <option value="fa-cube" ${block.icon === 'fa-cube' ? 'selected' : ''}>${t('icon.cube')}</option>
               </select>
             </div>
           </div>
 
           <div class="form-group-sm" style="margin-top: 8px;">
-            <label>Cột hiển thị (Bố cục):</label>
+            <label>${t('inspector.blockColumnLabel')}</label>
             <select id="prop-block-col" class="prop-select">
-              <option value="left" ${block.column === 'left' ? 'selected' : ''}>Cột trái (Chính)</option>
-              <option value="right" ${block.column === 'right' ? 'selected' : ''}>Cột phải (Phụ)</option>
-              <option value="full" ${block.column === 'full' ? 'selected' : ''}>Toàn chiều rộng</option>
+              <option value="left" ${block.column === 'left' ? 'selected' : ''}>${t('inspector.colOptionLeft')}</option>
+              <option value="right" ${block.column === 'right' ? 'selected' : ''}>${t('inspector.colOptionRight')}</option>
+              <option value="full" ${block.column === 'full' ? 'selected' : ''}>${t('inspector.colOptionFull')}</option>
             </select>
           </div>
 
           <div class="form-group-sm" style="margin-top: 8px;">
-            <label>Kiểu hiển thị khối (${displayModes.length} kiểu):</label>
+            <label>${t('inspector.blockDisplayModeLabel', { count: displayModes.length })}</label>
             <select id="prop-block-display" class="prop-select">
               ${displayModes
                 .map(
@@ -687,22 +688,22 @@ export class RightInspector {
           isFreeform
             ? `
           <div class="inspector-section">
-            <h4><i class="fa-solid fa-ruler-combined"></i> Tọa độ & Kích thước (px)</h4>
+            <h4><i class="fa-solid fa-ruler-combined"></i> ${t('inspector.geometryTitle')}</h4>
             <div class="prop-grid-2">
               <div class="form-group-sm">
-                <label>Vị trí X:</label>
+                <label>${t('inspector.posX')}</label>
                 <input type="number" id="prop-pos-x" class="prop-input" value="${block.x}" />
               </div>
               <div class="form-group-sm">
-                <label>Vị trí Y:</label>
+                <label>${t('inspector.posY')}</label>
                 <input type="number" id="prop-pos-y" class="prop-input" value="${block.y}" />
               </div>
               <div class="form-group-sm">
-                <label>Chiều rộng:</label>
+                <label>${t('inspector.widthLabel')}</label>
                 <input type="number" id="prop-width" class="prop-input" value="${block.width}" />
               </div>
               <div class="form-group-sm">
-                <label>Thứ tự lớp (Z):</label>
+                <label>${t('inspector.zIndexLabel')}</label>
                 <input type="number" id="prop-zindex" class="prop-input" value="${block.zIndex || 1}" />
               </div>
             </div>
@@ -713,29 +714,29 @@ export class RightInspector {
 
         <!-- 4. Appearance & Styling -->
         <div class="inspector-section">
-          <h4><i class="fa-solid fa-paintbrush"></i> Màu sắc & Kiểu dáng riêng cho khối</h4>
+          <h4><i class="fa-solid fa-paintbrush"></i> ${t('inspector.blockStyleTitle')}</h4>
 
           <div class="form-group-sm">
-            <label>Font chữ riêng cho khối này:</label>
+            <label>${t('inspector.blockFontLabel')}</label>
             <select id="prop-block-font" class="prop-select">
-              <option value="" ${!block.style?.fontFamily ? 'selected' : ''}>Mặc định (Theo toàn tài liệu)</option>
-              ${FONT_OPTIONS.map((f: FontOption) => `<option value="${f.id}" ${block.style?.fontFamily === f.id ? 'selected' : ''}>${f.name}</option>`).join('')}
+              <option value="" ${!block.style?.fontFamily ? 'selected' : ''}>${t('inspector.blockFontDefault')}</option>
+              ${fontOptions.map((f: FontOption) => `<option value="${f.id}" ${block.style?.fontFamily === f.id ? 'selected' : ''}>${f.name}</option>`).join('')}
             </select>
           </div>
 
           <div class="prop-grid-2" style="margin-top: 8px;">
             <div class="form-group-sm">
-              <label>Cỡ chữ khối (px):</label>
-              <input type="number" id="prop-block-font-size" class="prop-input" value="${block.style?.fontSize || ''}" placeholder="Mặc định" min="8" max="48" />
+              <label>${t('inspector.blockFontSizeLabel')}</label>
+              <input type="number" id="prop-block-font-size" class="prop-input" value="${block.style?.fontSize || ''}" placeholder="${t('inspector.defaultPlaceholder')}" min="8" max="48" />
             </div>
             <div class="form-group-sm">
-              <label>Căn lề khối:</label>
+              <label>${t('inspector.blockAlignLabel')}</label>
               <select id="prop-block-align" class="prop-select">
-                <option value="" ${!block.style?.textAlign ? 'selected' : ''}>Mặc định</option>
-                <option value="left" ${block.style?.textAlign === 'left' ? 'selected' : ''}>Trái</option>
-                <option value="center" ${block.style?.textAlign === 'center' ? 'selected' : ''}>Giữa</option>
-                <option value="right" ${block.style?.textAlign === 'right' ? 'selected' : ''}>Phải</option>
-                <option value="justify" ${block.style?.textAlign === 'justify' ? 'selected' : ''}>Đều 2 bên</option>
+                <option value="" ${!block.style?.textAlign ? 'selected' : ''}>${t('inspector.alignDefault')}</option>
+                <option value="left" ${block.style?.textAlign === 'left' ? 'selected' : ''}>${t('inspector.alignLeft')}</option>
+                <option value="center" ${block.style?.textAlign === 'center' ? 'selected' : ''}>${t('inspector.alignCenter')}</option>
+                <option value="right" ${block.style?.textAlign === 'right' ? 'selected' : ''}>${t('inspector.alignRight')}</option>
+                <option value="justify" ${block.style?.textAlign === 'justify' ? 'selected' : ''}>${t('inspector.alignJustify')}</option>
               </select>
             </div>
           </div>
@@ -743,39 +744,39 @@ export class RightInspector {
           <div class="color-controls-stack" style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
             ${this.renderColorControl({
               id: 'prop-block-heading-color',
-              label: 'Màu tiêu đề riêng cho khối:',
+              label: t('inspector.blockHeadingColor'),
               value: block.style?.headingColor || stateManager.getProject().theme.headingColor || stateManager.getProject().theme.primaryColor || '#B07060',
               allowReset: true,
-              resetTooltip: 'Đặt lại màu tiêu đề theo toàn tài liệu',
-              hint: 'Áp dụng cho tiêu đề khối này',
+              resetTooltip: t('inspector.blockHeadingReset'),
+              hint: t('inspector.blockHeadingHint'),
             })}
 
             ${this.renderColorControl({
               id: 'prop-block-text-color',
-              label: 'Màu chữ nội dung khối:',
+              label: t('inspector.blockTextColor'),
               value: block.style?.color || stateManager.getProject().theme.textColor || '#2D2725',
               allowReset: true,
-              resetTooltip: 'Đặt lại màu chữ theo toàn tài liệu',
-              hint: 'Áp dụng cho chữ trong khối này',
+              resetTooltip: t('inspector.blockTextReset'),
+              hint: t('inspector.blockTextHint'),
             })}
 
             ${this.renderColorControl({
               id: 'prop-block-bg-color',
-              label: 'Màu nền khối:',
+              label: t('inspector.blockBgColor'),
               value: block.style?.backgroundColor && block.style.backgroundColor !== 'transparent' ? block.style.backgroundColor : '#FFFFFF',
               allowReset: true,
-              resetTooltip: 'Đặt màu nền trong suốt',
-              hint: 'Đổ màu nền hộp khối',
+              resetTooltip: t('inspector.blockBgReset'),
+              hint: t('inspector.blockBgHint'),
             })}
           </div>
 
           <div class="prop-grid-2" style="margin-top: 10px;">
             <div class="form-group-sm">
-              <label>Đệm trong (Padding):</label>
+              <label>${t('inspector.paddingLabel')}</label>
               <input type="number" id="prop-padding" class="prop-input" value="${block.style?.padding || 0}" min="0" max="40" />
             </div>
             <div class="form-group-sm">
-              <label>Bo góc (Radius):</label>
+              <label>${t('inspector.radiusLabel')}</label>
               <input type="number" id="prop-radius" class="prop-input" value="${block.style?.borderRadius || 0}" min="0" max="40" />
             </div>
           </div>
@@ -834,7 +835,7 @@ export class RightInspector {
       case 'quote':
         return this.renderQuoteManager(content.quotes || []);
       default:
-        return `<p class="inspector-hint-text">Gõ trực tiếp vào khối trên canvas để chỉnh sửa nội dung.</p>`;
+        return `<p class="inspector-hint-text">${t('inspector.inlineEditHint')}</p>`;
     }
   }
 
@@ -842,53 +843,53 @@ export class RightInspector {
 
   private renderExperienceManager(items: ExperienceItem[]): string {
     return `
-      <h4><i class="fa-solid fa-briefcase"></i> Danh sách công việc (${items.length})</h4>
+      <h4><i class="fa-solid fa-briefcase"></i> ${t('mgr.expTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (job, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><i class="fa-solid fa-briefcase"></i> ${job.role || 'Chức danh công việc'}</span>
-              <button class="btn-item-delete" data-action="delete-exp" data-index="${idx}" title="Xóa công việc này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <span class="item-card-title"><i class="fa-solid fa-briefcase"></i> ${job.role || t('mgr.expDefaultCard')}</span>
+              <button class="btn-item-delete" data-action="delete-exp" data-index="${idx}" title="${t('canvas.delExpTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Chức danh / Vị trí:</label>
+                <label>${t('mgr.expRoleLabel')}</label>
                 <input type="text" class="prop-input exp-field-role" data-index="${idx}" value="${job.role}" />
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Công ty / Tổ chức:</label>
+                <label>${t('mgr.expCompanyLabel')}</label>
                 <input type="text" class="prop-input exp-field-company" data-index="${idx}" value="${job.company}" />
               </div>
               <div class="prop-grid-2" style="margin-top: 6px;">
                 <div class="form-group-sm">
-                  <label>Từ ngày:</label>
+                  <label>${t('mgr.expStartLabel')}</label>
                   <input type="text" class="prop-input exp-field-start" data-index="${idx}" value="${job.startDate}" />
                 </div>
                 <div class="form-group-sm">
-                  <label>Đến ngày:</label>
+                  <label>${t('mgr.expEndLabel')}</label>
                   <input type="text" class="prop-input exp-field-end" data-index="${idx}" value="${job.endDate}" />
                 </div>
               </div>
               <div class="form-group-sm" style="margin-top: 8px;">
-                <label>Mô tả & Thành tựu:</label>
+                <label>${t('mgr.expBulletsLabel')}</label>
                 <div class="bullets-list" data-index="${idx}">
                   ${job.achievements
                     .map(
                       (ach, achIdx) => `
                     <div class="bullet-row">
                       <input type="text" class="prop-input exp-bullet-input" data-job-index="${idx}" data-bullet-index="${achIdx}" value="${ach}" />
-                      <button class="btn-del-bullet" data-job-index="${idx}" data-bullet-index="${achIdx}" title="Xóa dòng này">&times;</button>
+                      <button class="btn-del-bullet" data-job-index="${idx}" data-bullet-index="${achIdx}" title="${t('mgr.expDelBulletTooltip')}">&times;</button>
                     </div>
                   `
                     )
                     .join('')}
                 </div>
                 <button class="btn-text-sm btn-add-bullet" data-job-index="${idx}" style="margin-top: 4px;">
-                  <i class="fa-solid fa-plus"></i> Thêm gạch đầu dòng mô tả
+                  <i class="fa-solid fa-plus"></i> ${t('mgr.expAddBulletBtn')}
                 </button>
               </div>
             </div>
@@ -898,46 +899,46 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-experience-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm vị trí kinh nghiệm mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.expAddBtn')}
       </button>
     `;
   }
 
   private renderEducationManager(items: EducationItem[]): string {
     return `
-      <h4><i class="fa-solid fa-graduation-cap"></i> Danh sách học vấn (${items.length})</h4>
+      <h4><i class="fa-solid fa-graduation-cap"></i> ${t('mgr.eduTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (edu, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><i class="fa-solid fa-graduation-cap"></i> ${edu.degree || 'Bằng cấp / Khóa học'}</span>
-              <button class="btn-item-delete" data-action="delete-edu" data-index="${idx}" title="Xóa mục học vấn này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <span class="item-card-title"><i class="fa-solid fa-graduation-cap"></i> ${edu.degree || t('mgr.eduDefaultCard')}</span>
+              <button class="btn-item-delete" data-action="delete-edu" data-index="${idx}" title="${t('canvas.delEduTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Bằng cấp / Chuyên ngành:</label>
+                <label>${t('mgr.eduDegreeLabel')}</label>
                 <input type="text" class="prop-input edu-field-degree" data-index="${idx}" value="${edu.degree}" />
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Trường / Cơ sở đào tạo:</label>
+                <label>${t('mgr.eduSchoolLabel')}</label>
                 <input type="text" class="prop-input edu-field-school" data-index="${idx}" value="${edu.school}" />
               </div>
               <div class="prop-grid-2" style="margin-top: 6px;">
                 <div class="form-group-sm">
-                  <label>Từ năm:</label>
+                  <label>${t('mgr.eduStartLabel')}</label>
                   <input type="text" class="prop-input edu-field-start" data-index="${idx}" value="${edu.startDate}" />
                 </div>
                 <div class="form-group-sm">
-                  <label>Đến năm:</label>
+                  <label>${t('mgr.eduEndLabel')}</label>
                   <input type="text" class="prop-input edu-field-end" data-index="${idx}" value="${edu.endDate}" />
                 </div>
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Chi tiết / Xếp loại / GPA:</label>
+                <label>${t('mgr.eduDetailsLabel')}</label>
                 <textarea class="prop-input edu-field-details" data-index="${idx}" rows="2">${edu.details || ''}</textarea>
               </div>
             </div>
@@ -947,44 +948,44 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-education-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm học vấn mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.eduAddBtn')}
       </button>
     `;
   }
 
   private renderContactManager(items: ContactItem[]): string {
     const contactIcons = [
-      { id: 'fa-envelope', label: '✉️ Email' },
-      { id: 'fa-phone', label: '📞 Số điện thoại' },
-      { id: 'fa-location-dot', label: '📍 Địa chỉ / Nơi ở' },
-      { id: 'fa-calendar', label: '📅 Ngày sinh' },
-      { id: 'fa-linkedin', label: '💼 LinkedIn' },
-      { id: 'fa-github', label: '🐙 GitHub' },
-      { id: 'fa-globe', label: '🌐 Website / Portfolio' },
-      { id: 'fa-facebook', label: '👤 Facebook' },
-      { id: 'fa-twitter', label: '🐦 Twitter / X' },
-      { id: 'fa-telegram', label: '✈️ Telegram' },
-      { id: 'fa-link', label: '🔗 Liên kết khác' },
-      { id: 'fa-id-card', label: '🪪 CCCD / ID' },
-      { id: 'fa-user', label: '👤 Cá nhân' },
+      { id: 'fa-envelope', label: t('contactIcon.email') },
+      { id: 'fa-phone', label: t('contactIcon.phone') },
+      { id: 'fa-location-dot', label: t('contactIcon.location') },
+      { id: 'fa-calendar', label: t('contactIcon.calendar') },
+      { id: 'fa-linkedin', label: t('contactIcon.linkedin') },
+      { id: 'fa-github', label: t('contactIcon.github') },
+      { id: 'fa-globe', label: t('contactIcon.globe') },
+      { id: 'fa-facebook', label: t('contactIcon.facebook') },
+      { id: 'fa-twitter', label: t('contactIcon.twitter') },
+      { id: 'fa-telegram', label: t('contactIcon.telegram') },
+      { id: 'fa-link', label: t('contactIcon.link') },
+      { id: 'fa-id-card', label: t('contactIcon.idCard') },
+      { id: 'fa-user', label: t('contactIcon.user') },
     ];
 
     return `
-      <h4><i class="fa-solid fa-address-book"></i> Danh sách thông tin liên hệ (${items.length})</h4>
+      <h4><i class="fa-solid fa-address-book"></i> ${t('mgr.contactTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (c, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><i class="fa-solid ${c.icon}"></i> ${c.label || 'Mục liên hệ'}</span>
-              <button class="btn-item-delete" data-action="delete-contact" data-index="${idx}" title="Xóa mục liên hệ này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <span class="item-card-title"><i class="fa-solid ${c.icon}"></i> ${c.label || t('mgr.contactDefaultCard')}</span>
+              <button class="btn-item-delete" data-action="delete-contact" data-index="${idx}" title="${t('canvas.delContactTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Biểu tượng (Icon):</label>
+                <label>${t('mgr.contactIconLabel')}</label>
                 <select class="prop-select contact-field-icon" data-index="${idx}">
                   ${contactIcons
                     .map(
@@ -995,11 +996,11 @@ export class RightInspector {
                 </select>
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Nhãn hiển thị:</label>
+                <label>${t('mgr.contactLabelField')}</label>
                 <input type="text" class="prop-input contact-field-label" data-index="${idx}" value="${c.label}" />
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Giá trị / Nội dung:</label>
+                <label>${t('mgr.contactValueField')}</label>
                 <input type="text" class="prop-input contact-field-value" data-index="${idx}" value="${c.value}" />
               </div>
             </div>
@@ -1009,7 +1010,7 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-contact-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm mục liên hệ mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.contactAddBtn')}
       </button>
     `;
   }
@@ -1019,17 +1020,17 @@ export class RightInspector {
     const currentUnit = (items[0] && items[0].unit) || '%';
 
     return `
-      <h4><i class="fa-solid fa-microscope"></i> Quản lý kỹ năng & Tiến trình (${items.length})</h4>
+      <h4><i class="fa-solid fa-microscope"></i> ${t('mgr.skillsTitle', { count: items.length })}</h4>
       
       <!-- Unit & Measurement Setting -->
       <div class="skill-unit-setting-box">
-        <label><strong><i class="fa-solid fa-ruler"></i> Đơn vị đo mức độ:</strong></label>
+        <label><strong><i class="fa-solid fa-ruler"></i> ${t('mgr.skillsUnitLabel')}</strong></label>
         <select id="skills-unit-selector" class="prop-select" style="margin-top: 4px;">
-          <option value="%" ${currentUnit === '%' ? 'selected' : ''}>Phần trăm (0% - 100%)</option>
-          <option value="/10" ${currentUnit === '/10' ? 'selected' : ''}>Thang điểm 10 (ví dụ 9.0/10, 8.5/10)</option>
-          <option value="/100" ${currentUnit === '/100' ? 'selected' : ''}>Thang điểm 100 (ví dụ 85/100)</option>
-          <option value="stars" ${currentUnit === 'stars' ? 'selected' : ''}>Đánh giá sao (★★★★☆)</option>
-          <option value="text" ${currentUnit === 'text' ? 'selected' : ''}>Mức độ chữ (Xuất sắc, Thành thạo...)</option>
+          <option value="%" ${currentUnit === '%' ? 'selected' : ''}>${t('mgr.skillsUnitPercent')}</option>
+          <option value="/10" ${currentUnit === '/10' ? 'selected' : ''}>${t('mgr.skillsUnit10')}</option>
+          <option value="/100" ${currentUnit === '/100' ? 'selected' : ''}>${t('mgr.skillsUnit100')}</option>
+          <option value="stars" ${currentUnit === 'stars' ? 'selected' : ''}>${t('mgr.skillsUnitStars')}</option>
+          <option value="text" ${currentUnit === 'text' ? 'selected' : ''}>${t('mgr.skillsUnitText')}</option>
         </select>
       </div>
 
@@ -1042,30 +1043,30 @@ export class RightInspector {
             return `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><i class="fa-solid fa-sliders"></i> ${s.name || 'Kỹ năng'}</span>
+              <span class="item-card-title"><i class="fa-solid fa-sliders"></i> ${s.name || t('mgr.skillsDefaultCard')}</span>
               <span class="item-card-level-badge badge-idx-${idx}">${displayVal}</span>
-              <button class="btn-item-delete" data-action="delete-skill" data-index="${idx}" title="Xóa kỹ năng này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <button class="btn-item-delete" data-action="delete-skill" data-index="${idx}" title="${t('canvas.delSkillTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Tên kỹ năng:</label>
+                <label>${t('mgr.skillsNameLabel')}</label>
                 <input type="text" class="prop-input skill-field-name" data-index="${idx}" value="${s.name}" />
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Phân loại (Nhóm):</label>
-                <input type="text" class="prop-input skill-field-category" data-index="${idx}" value="${s.category || 'Chuyên môn'}" />
+                <label>${t('mgr.skillsCategoryLabel')}</label>
+                <input type="text" class="prop-input skill-field-category" data-index="${idx}" value="${s.category || t('mgr.skillsDefaultCat')}" />
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Mô tả chi tiết kỹ năng (dùng cho kiểu danh sách chi tiết):</label>
-                <textarea class="prop-input skill-field-desc" data-index="${idx}" rows="2" placeholder="Ví dụ: Có chuyên môn về lập trình C#, phát triển game 2D/3D trên Unity...">${s.description || ''}</textarea>
+                <label>${t('mgr.skillsDescLabel')}</label>
+                <textarea class="prop-input skill-field-desc" data-index="${idx}" rows="2" placeholder="${t('mgr.skillsDescPlaceholder')}">${s.description || ''}</textarea>
               </div>
 
               <!-- Interactive Progress Slider -->
               <div class="form-group-sm" style="margin-top: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <label>Mức độ tiến trình:</label>
+                  <label>${t('mgr.skillsProgressLabel')}</label>
                   <strong class="slider-val-preview val-idx-${idx}" style="color: var(--primary-accent); font-family: monospace;">${displayVal}</strong>
                 </div>
                 <input type="range" class="prop-input skill-slider-range" data-index="${idx}" min="0" max="100" value="${level}" style="cursor: pointer;" />
@@ -1077,37 +1078,37 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-skill-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm kỹ năng mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.skillsAddBtn')}
       </button>
     `;
   }
 
   private renderCertificationsManager(items: CertificationItem[]): string {
     return `
-      <h4><i class="fa-solid fa-certificate"></i> Danh sách chứng chỉ (${items.length})</h4>
+      <h4><i class="fa-solid fa-certificate"></i> ${t('mgr.certTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (c, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><i class="fa-solid fa-certificate"></i> ${c.name || 'Chứng chỉ'}</span>
-              <button class="btn-item-delete" data-action="delete-cert" data-index="${idx}" title="Xóa chứng chỉ này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <span class="item-card-title"><i class="fa-solid fa-certificate"></i> ${c.name || t('mgr.certDefaultCard')}</span>
+              <button class="btn-item-delete" data-action="delete-cert" data-index="${idx}" title="${t('canvas.delCertTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Tên chứng chỉ:</label>
+                <label>${t('mgr.certNameLabel')}</label>
                 <input type="text" class="prop-input cert-field-name" data-index="${idx}" value="${c.name}" />
               </div>
               <div class="prop-grid-2" style="margin-top: 6px;">
                 <div class="form-group-sm">
-                  <label>Đơn vị cấp:</label>
+                  <label>${t('mgr.certIssuerLabel')}</label>
                   <input type="text" class="prop-input cert-field-issuer" data-index="${idx}" value="${c.issuer}" />
                 </div>
                 <div class="form-group-sm">
-                  <label>Ngày / Năm cấp:</label>
+                  <label>${t('mgr.certDateLabel')}</label>
                   <input type="text" class="prop-input cert-field-date" data-index="${idx}" value="${c.date}" />
                 </div>
               </div>
@@ -1118,32 +1119,32 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-cert-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm chứng chỉ mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.certAddBtn')}
       </button>
     `;
   }
 
   private renderLanguagesManager(items: LanguageItem[]): string {
     return `
-      <h4><i class="fa-solid fa-language"></i> Danh sách ngoại ngữ (${items.length})</h4>
+      <h4><i class="fa-solid fa-language"></i> ${t('mgr.langTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (l, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><i class="fa-solid fa-language"></i> ${l.language || 'Ngoại ngữ'}</span>
-              <button class="btn-item-delete" data-action="delete-lang" data-index="${idx}" title="Xóa ngoại ngữ này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <span class="item-card-title"><i class="fa-solid fa-language"></i> ${l.language || t('mgr.langDefaultCard')}</span>
+              <button class="btn-item-delete" data-action="delete-lang" data-index="${idx}" title="${t('canvas.delLangTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Tên ngôn ngữ:</label>
+                <label>${t('mgr.langNameLabel')}</label>
                 <input type="text" class="prop-input lang-field-name" data-index="${idx}" value="${l.language}" />
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Trình độ / Chứng chỉ:</label>
+                <label>${t('mgr.langProfLabel')}</label>
                 <input type="text" class="prop-input lang-field-prof" data-index="${idx}" value="${l.proficiency}" />
               </div>
             </div>
@@ -1153,37 +1154,37 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-lang-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm ngoại ngữ mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.langAddBtn')}
       </button>
     `;
   }
 
   private renderAwardsManager(items: AwardItem[]): string {
     return `
-      <h4><i class="fa-solid fa-award"></i> Danh sách thành tích (${items.length})</h4>
+      <h4><i class="fa-solid fa-award"></i> ${t('mgr.awardTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (a, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><i class="fa-solid fa-award"></i> ${a.title || 'Thành tích'}</span>
-              <button class="btn-item-delete" data-action="delete-award" data-index="${idx}" title="Xóa mục này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <span class="item-card-title"><i class="fa-solid fa-award"></i> ${a.title || t('mgr.awardDefaultCard')}</span>
+              <button class="btn-item-delete" data-action="delete-award" data-index="${idx}" title="${t('canvas.delAwardTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Tên giải thưởng / Thành tích:</label>
+                <label>${t('mgr.awardNameLabel')}</label>
                 <input type="text" class="prop-input award-field-title" data-index="${idx}" value="${a.title}" />
               </div>
               <div class="prop-grid-2" style="margin-top: 6px;">
                 <div class="form-group-sm">
-                  <label>Cơ quan / Tổ chức:</label>
+                  <label>${t('mgr.awardOrgLabel')}</label>
                   <input type="text" class="prop-input award-field-org" data-index="${idx}" value="${a.organization}" />
                 </div>
                 <div class="form-group-sm">
-                  <label>Thời gian:</label>
+                  <label>${t('mgr.awardDateLabel')}</label>
                   <input type="text" class="prop-input award-field-date" data-index="${idx}" value="${a.date}" />
                 </div>
               </div>
@@ -1194,42 +1195,42 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-award-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm thành tích mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.awardAddBtn')}
       </button>
     `;
   }
 
   private renderProjectsManager(items: ProjectItem[]): string {
     return `
-      <h4><i class="fa-solid fa-folder-open"></i> Danh sách dự án (${items.length})</h4>
+      <h4><i class="fa-solid fa-folder-open"></i> ${t('mgr.projTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (p, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><i class="fa-solid fa-folder-open"></i> ${p.name || 'Dự án'}</span>
-              <button class="btn-item-delete" data-action="delete-project" data-index="${idx}" title="Xóa dự án này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <span class="item-card-title"><i class="fa-solid fa-folder-open"></i> ${p.name || t('mgr.projDefaultCard')}</span>
+              <button class="btn-item-delete" data-action="delete-project" data-index="${idx}" title="${t('canvas.delProjectTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Tên dự án:</label>
+                <label>${t('mgr.projNameLabel')}</label>
                 <input type="text" class="prop-input proj-field-name" data-index="${idx}" value="${p.name}" />
               </div>
               <div class="prop-grid-2" style="margin-top: 6px;">
                 <div class="form-group-sm">
-                  <label>Vai trò:</label>
+                  <label>${t('mgr.projRoleLabel')}</label>
                   <input type="text" class="prop-input proj-field-role" data-index="${idx}" value="${p.role}" />
                 </div>
                 <div class="form-group-sm">
-                  <label>Thời gian:</label>
+                  <label>${t('mgr.projDateLabel')}</label>
                   <input type="text" class="prop-input proj-field-date" data-index="${idx}" value="${p.date}" />
                 </div>
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Mô tả dự án:</label>
+                <label>${t('mgr.projDescLabel')}</label>
                 <textarea class="prop-input proj-field-desc" data-index="${idx}" rows="2">${p.description}</textarea>
               </div>
             </div>
@@ -1239,74 +1240,74 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-project-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm dự án mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.projAddBtn')}
       </button>
     `;
   }
 
   private renderHeaderManager(personal: any): string {
     return `
-      <h4><i class="fa-solid fa-user"></i> Thông tin cá nhân</h4>
+      <h4><i class="fa-solid fa-user"></i> ${t('mgr.headerTitle')}</h4>
       <div class="form-group-sm">
-        <label>Họ và tên:</label>
+        <label>${t('mgr.headerFullName')}</label>
         <input type="text" id="personal-field-name" class="prop-input" value="${personal.fullName}" />
       </div>
       <div class="form-group-sm" style="margin-top: 6px;">
-        <label>Chức danh ứng tuyển:</label>
+        <label>${t('mgr.headerJobTitle')}</label>
         <input type="text" id="personal-field-title" class="prop-input" value="${personal.jobTitle}" />
       </div>
       <div class="form-group-sm" style="margin-top: 6px;">
-        <label>Đoạn tóm tắt bản thân:</label>
+        <label>${t('mgr.headerSummary')}</label>
         <textarea id="personal-field-summary" class="prop-input" rows="4">${personal.summary}</textarea>
       </div>
       <button id="btn-open-avatar-from-header" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-camera"></i> Đổi ảnh đại diện & Tùy chỉnh Avatar
+        <i class="fa-solid fa-camera"></i> ${t('mgr.headerAvatarBtn')}
       </button>
     `;
   }
 
   private renderSummaryManager(personal: any): string {
     return `
-      <h4><i class="fa-solid fa-quote-left"></i> Tóm tắt & Mục tiêu nghề nghiệp</h4>
+      <h4><i class="fa-solid fa-quote-left"></i> ${t('mgr.summaryTitle')}</h4>
       <div class="form-group-sm">
-        <label>Đoạn tóm tắt / Mục tiêu:</label>
+        <label>${t('mgr.summaryLabel')}</label>
         <textarea id="summary-field-text" class="prop-input" rows="6">${personal.summary}</textarea>
       </div>
-      <p class="inspector-hint-text" style="margin-top: 8px;">Nội dung này được đồng bộ trực tiếp với phần giới thiệu trên CV.</p>
+      <p class="inspector-hint-text" style="margin-top: 8px;">${t('mgr.summaryHint')}</p>
     `;
   }
 
   private renderPublicationsManager(items: PublicationItem[]): string {
     return `
-      <h4><i class="fa-solid fa-book-bookmark"></i> Danh sách nghiên cứu / Bài báo (${items.length})</h4>
+      <h4><i class="fa-solid fa-book-bookmark"></i> ${t('mgr.pubTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (pub, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><i class="fa-solid fa-file-lines"></i> ${pub.title || 'Bài báo'}</span>
-              <button class="btn-item-delete" data-action="delete-pub" data-index="${idx}" title="Xóa bài báo này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <span class="item-card-title"><i class="fa-solid fa-file-lines"></i> ${pub.title || t('mgr.pubDefaultCard')}</span>
+              <button class="btn-item-delete" data-action="delete-pub" data-index="${idx}" title="${t('canvas.delPubTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Tên bài báo / Công trình:</label>
+                <label>${t('mgr.pubNameLabel')}</label>
                 <input type="text" class="prop-input pub-field-title" data-index="${idx}" value="${pub.title}" />
               </div>
               <div class="prop-grid-2" style="margin-top: 6px;">
                 <div class="form-group-sm">
-                  <label>Nhà xuất bản / Tạp chí:</label>
+                  <label>${t('mgr.pubPublisherLabel')}</label>
                   <input type="text" class="prop-input pub-field-publisher" data-index="${idx}" value="${pub.publisher}" />
                 </div>
                 <div class="form-group-sm">
-                  <label>Năm xuất bản:</label>
+                  <label>${t('mgr.pubDateLabel')}</label>
                   <input type="text" class="prop-input pub-field-date" data-index="${idx}" value="${pub.date}" />
                 </div>
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Tóm tắt / Mô tả:</label>
+                <label>${t('mgr.pubDescLabel')}</label>
                 <textarea class="prop-input pub-field-desc" data-index="${idx}" rows="2">${pub.description || ''}</textarea>
               </div>
             </div>
@@ -1316,47 +1317,47 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-pub-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm công trình nghiên cứu mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.pubAddBtn')}
       </button>
     `;
   }
 
   private renderReferencesManager(items: ReferenceItem[]): string {
     return `
-      <h4><i class="fa-solid fa-user-check"></i> Danh sách người tham chiếu (${items.length})</h4>
+      <h4><i class="fa-solid fa-user-check"></i> ${t('mgr.refTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (ref, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><i class="fa-solid fa-user"></i> ${ref.name || 'Người tham chiếu'}</span>
-              <button class="btn-item-delete" data-action="delete-ref" data-index="${idx}" title="Xóa người tham chiếu này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <span class="item-card-title"><i class="fa-solid fa-user"></i> ${ref.name || t('mgr.refDefaultCard')}</span>
+              <button class="btn-item-delete" data-action="delete-ref" data-index="${idx}" title="${t('canvas.delRefTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Họ và tên:</label>
+                <label>${t('mgr.refNameLabel')}</label>
                 <input type="text" class="prop-input ref-field-name" data-index="${idx}" value="${ref.name}" />
               </div>
               <div class="prop-grid-2" style="margin-top: 6px;">
                 <div class="form-group-sm">
-                  <label>Chức vụ:</label>
+                  <label>${t('mgr.refRoleLabel')}</label>
                   <input type="text" class="prop-input ref-field-role" data-index="${idx}" value="${ref.role}" />
                 </div>
                 <div class="form-group-sm">
-                  <label>Công ty / Tổ chức:</label>
+                  <label>${t('mgr.refOrgLabel')}</label>
                   <input type="text" class="prop-input ref-field-org" data-index="${idx}" value="${ref.organization}" />
                 </div>
               </div>
               <div class="prop-grid-2" style="margin-top: 6px;">
                 <div class="form-group-sm">
-                  <label>Email:</label>
+                  <label>${t('mgr.refEmailLabel')}</label>
                   <input type="text" class="prop-input ref-field-email" data-index="${idx}" value="${ref.email || ''}" />
                 </div>
                 <div class="form-group-sm">
-                  <label>Số điện thoại:</label>
+                  <label>${t('mgr.refPhoneLabel')}</label>
                   <input type="text" class="prop-input ref-field-phone" data-index="${idx}" value="${ref.phone || ''}" />
                 </div>
               </div>
@@ -1367,32 +1368,32 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-ref-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm người tham chiếu mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.refAddBtn')}
       </button>
     `;
   }
 
   private renderInterestsManager(items: InterestItem[]): string {
     return `
-      <h4><i class="fa-solid fa-heart"></i> Danh sách sở thích & Đam mê (${items.length})</h4>
+      <h4><i class="fa-solid fa-heart"></i> ${t('mgr.intTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (int, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><i class="fa-solid ${int.icon || 'fa-heart'}"></i> ${int.name || 'Sở thích'}</span>
-              <button class="btn-item-delete" data-action="delete-int" data-index="${idx}" title="Xóa mục này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <span class="item-card-title"><i class="fa-solid ${int.icon || 'fa-heart'}"></i> ${int.name || t('mgr.intDefaultCard')}</span>
+              <button class="btn-item-delete" data-action="delete-int" data-index="${idx}" title="${t('canvas.delItemTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Tên sở thích / Hoạt động:</label>
+                <label>${t('mgr.intNameLabel')}</label>
                 <input type="text" class="prop-input int-field-name" data-index="${idx}" value="${int.name}" />
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Mô tả chi tiết:</label>
+                <label>${t('mgr.intDescLabel')}</label>
                 <input type="text" class="prop-input int-field-desc" data-index="${idx}" value="${int.description || ''}" />
               </div>
             </div>
@@ -1402,46 +1403,46 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-int-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm sở thích mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.intAddBtn')}
       </button>
     `;
   }
 
   private renderVolunteeringManager(items: VolunteerItem[]): string {
     return `
-      <h4><i class="fa-solid fa-hand-holding-heart"></i> Hoạt động tình nguyện & Xã hội (${items.length})</h4>
+      <h4><i class="fa-solid fa-hand-holding-heart"></i> ${t('mgr.volTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (vol, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><i class="fa-solid fa-handshake-angle"></i> ${vol.role || 'Hoạt động'}</span>
-              <button class="btn-item-delete" data-action="delete-vol" data-index="${idx}" title="Xóa hoạt động này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <span class="item-card-title"><i class="fa-solid fa-handshake-angle"></i> ${vol.role || t('mgr.volDefaultCard')}</span>
+              <button class="btn-item-delete" data-action="delete-vol" data-index="${idx}" title="${t('canvas.delVolTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Vai trò / Vị trí:</label>
+                <label>${t('mgr.volRoleLabel')}</label>
                 <input type="text" class="prop-input vol-field-role" data-index="${idx}" value="${vol.role}" />
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Tổ chức / Dự án:</label>
+                <label>${t('mgr.volOrgLabel')}</label>
                 <input type="text" class="prop-input vol-field-org" data-index="${idx}" value="${vol.organization}" />
               </div>
               <div class="prop-grid-2" style="margin-top: 6px;">
                 <div class="form-group-sm">
-                  <label>Từ ngày:</label>
+                  <label>${t('mgr.volStartLabel')}</label>
                   <input type="text" class="prop-input vol-field-start" data-index="${idx}" value="${vol.startDate}" />
                 </div>
                 <div class="form-group-sm">
-                  <label>Đến ngày:</label>
+                  <label>${t('mgr.volEndLabel')}</label>
                   <input type="text" class="prop-input vol-field-end" data-index="${idx}" value="${vol.endDate}" />
                 </div>
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Mô tả đóng góp:</label>
+                <label>${t('mgr.volDescLabel')}</label>
                 <textarea class="prop-input vol-field-desc" data-index="${idx}" rows="2">${vol.description || ''}</textarea>
               </div>
             </div>
@@ -1451,32 +1452,32 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-vol-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm hoạt động xã hội mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.volAddBtn')}
       </button>
     `;
   }
 
   private renderSimpleListManager(items: SimpleListItem[]): string {
     return `
-      <h4><i class="fa-solid fa-list-ul"></i> Mục danh sách (${items.length})</h4>
+      <h4><i class="fa-solid fa-list-ul"></i> ${t('mgr.listTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (item, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><i class="fa-solid fa-circle-dot"></i> ${item.text || `Mục ${idx + 1}`}</span>
-              <button class="btn-item-delete" data-action="delete-list-item" data-index="${idx}" title="Xóa mục này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <span class="item-card-title"><i class="fa-solid fa-circle-dot"></i> ${item.text || t('mgr.listDefaultCard', { index: idx + 1 })}</span>
+              <button class="btn-item-delete" data-action="delete-list-item" data-index="${idx}" title="${t('canvas.delItemTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Nội dung chính:</label>
+                <label>${t('mgr.listTextLabel')}</label>
                 <input type="text" class="prop-input list-field-text" data-index="${idx}" value="${item.text || ''}" />
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Mô tả chi tiết (tùy chọn):</label>
+                <label>${t('mgr.listSubtextLabel')}</label>
                 <textarea class="prop-input list-field-subtext" data-index="${idx}" rows="2">${item.subtext || ''}</textarea>
               </div>
             </div>
@@ -1486,14 +1487,14 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-list-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm mục danh sách mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.listAddBtn')}
       </button>
     `;
   }
 
   private renderChecklistManager(items: ChecklistItem[]): string {
     return `
-      <h4><i class="fa-solid fa-list-check"></i> Danh sách việc cần làm (${items.length})</h4>
+      <h4><i class="fa-solid fa-list-check"></i> ${t('mgr.checkTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
@@ -1502,23 +1503,23 @@ export class RightInspector {
             <div class="item-card-header">
               <span class="item-card-title">
                 <input type="checkbox" class="checklist-field-completed" data-index="${idx}" ${item.completed ? 'checked' : ''} style="margin-right: 6px; cursor: pointer;" />
-                ${item.text || `Công việc ${idx + 1}`}
+                ${item.text || t('mgr.checkDefaultCard', { index: idx + 1 })}
               </span>
-              <button class="btn-item-delete" data-action="delete-checklist-item" data-index="${idx}" title="Xóa việc này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <button class="btn-item-delete" data-action="delete-checklist-item" data-index="${idx}" title="${t('canvas.delItemTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Nội dung công việc:</label>
+                <label>${t('mgr.checkTextLabel')}</label>
                 <input type="text" class="prop-input checklist-field-text" data-index="${idx}" value="${item.text || ''}" />
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Mức độ ưu tiên:</label>
+                <label>${t('mgr.checkPriorityLabel')}</label>
                 <select class="prop-input checklist-field-priority" data-index="${idx}">
-                  <option value="high" ${item.priority === 'high' ? 'selected' : ''}>Ưu tiên cao (High)</option>
-                  <option value="medium" ${item.priority === 'medium' || !item.priority ? 'selected' : ''}>Bình thường (Medium)</option>
-                  <option value="low" ${item.priority === 'low' ? 'selected' : ''}>Ưu tiên thấp (Low)</option>
+                  <option value="high" ${item.priority === 'high' ? 'selected' : ''}>${t('mgr.checkPrioHigh')}</option>
+                  <option value="medium" ${item.priority === 'medium' || !item.priority ? 'selected' : ''}>${t('mgr.checkPrioMedium')}</option>
+                  <option value="low" ${item.priority === 'low' ? 'selected' : ''}>${t('mgr.checkPrioLow')}</option>
                 </select>
               </div>
             </div>
@@ -1528,32 +1529,32 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-checklist-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm công việc cần làm mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.checkAddBtn')}
       </button>
     `;
   }
 
   private renderNumberedListManager(items: NumberedListItem[]): string {
     return `
-      <h4><i class="fa-solid fa-list-ol"></i> Danh sách số thứ tự (${items.length})</h4>
+      <h4><i class="fa-solid fa-list-ol"></i> ${t('mgr.numTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (item, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><strong style="color: var(--primary-accent); margin-right: 4px;">#${item.step || idx + 1}</strong> ${item.title || `Bước ${idx + 1}`}</span>
-              <button class="btn-item-delete" data-action="delete-numbered-item" data-index="${idx}" title="Xóa bước này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <span class="item-card-title"><strong style="color: var(--primary-accent); margin-right: 4px;">#${item.step || idx + 1}</strong> ${item.title || t('mgr.numDefaultCard', { index: idx + 1 })}</span>
+              <button class="btn-item-delete" data-action="delete-numbered-item" data-index="${idx}" title="${t('canvas.delStepTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Tiêu đề bước / Nội dung:</label>
+                <label>${t('mgr.numStepTitleLabel')}</label>
                 <input type="text" class="prop-input numbered-field-title" data-index="${idx}" value="${item.title}" />
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Mô tả chi tiết:</label>
+                <label>${t('mgr.numDescLabel')}</label>
                 <textarea class="prop-input numbered-field-desc" data-index="${idx}" rows="2">${item.description || ''}</textarea>
               </div>
             </div>
@@ -1563,47 +1564,47 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-numbered-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm bước / mục số mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.numAddBtn')}
       </button>
     `;
   }
 
   private renderHierarchyManager(items: HierarchyItem[]): string {
     return `
-      <h4><i class="fa-solid fa-sitemap"></i> Cấu trúc tổ chức / Phân cấp (${items.length})</h4>
+      <h4><i class="fa-solid fa-sitemap"></i> ${t('mgr.hierTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (item, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><i class="fa-solid fa-user-tie"></i> ${item.title || 'Nhân sự'} (${item.role || 'Vị trí'})</span>
-              <button class="btn-item-delete" data-action="delete-hierarchy-item" data-index="${idx}" title="Xóa mục này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <span class="item-card-title"><i class="fa-solid fa-user-tie"></i> ${item.title || t('mgr.hierDefaultName')} (${item.role || t('mgr.hierDefaultRole')})</span>
+              <button class="btn-item-delete" data-action="delete-hierarchy-item" data-index="${idx}" title="${t('canvas.delLevelTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="prop-grid-2">
                 <div class="form-group-sm">
-                  <label>Họ và tên / Tiêu đề:</label>
+                  <label>${t('mgr.hierTitleLabel')}</label>
                   <input type="text" class="prop-input hier-field-title" data-index="${idx}" value="${item.title}" />
                 </div>
                 <div class="form-group-sm">
-                  <label>Chức vụ / Vai trò:</label>
+                  <label>${t('mgr.hierRoleLabel')}</label>
                   <input type="text" class="prop-input hier-field-role" data-index="${idx}" value="${item.role}" />
                 </div>
               </div>
               <div class="prop-grid-2" style="margin-top: 6px;">
                 <div class="form-group-sm">
-                  <label>Cấp bậc (Level):</label>
+                  <label>${t('mgr.hierLevelLabel')}</label>
                   <select class="prop-input hier-field-level" data-index="${idx}">
-                    <option value="1" ${item.level === 1 ? 'selected' : ''}>Cấp 1 - Lãnh đạo / Founder / C-Level</option>
-                    <option value="2" ${item.level === 2 ? 'selected' : ''}>Cấp 2 - Trưởng nhóm / Quản lý / Lead</option>
-                    <option value="3" ${item.level === 3 ? 'selected' : ''}>Cấp 3 - Chuyên viên / Thành viên</option>
+                    <option value="1" ${item.level === 1 ? 'selected' : ''}>${t('mgr.hierLevel1')}</option>
+                    <option value="2" ${item.level === 2 ? 'selected' : ''}>${t('mgr.hierLevel2')}</option>
+                    <option value="3" ${item.level === 3 ? 'selected' : ''}>${t('mgr.hierLevel3')}</option>
                   </select>
                 </div>
                 <div class="form-group-sm">
-                  <label>Mô tả / Phòng ban:</label>
+                  <label>${t('mgr.hierDescLabel')}</label>
                   <input type="text" class="prop-input hier-field-desc" data-index="${idx}" value="${item.description || ''}" />
                 </div>
               </div>
@@ -1614,44 +1615,44 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-hierarchy-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm vị trí / nhân sự mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.hierAddBtn')}
       </button>
     `;
   }
 
   private renderTableManager(items: TableRowItem[]): string {
     return `
-      <h4><i class="fa-solid fa-table"></i> Bảng dữ liệu (${items.length} dòng)</h4>
+      <h4><i class="fa-solid fa-table"></i> ${t('mgr.tableTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (row, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title">${idx === 0 ? '<strong style="color: var(--primary-accent);">[Dòng tiêu đề (Header)]</strong>' : `Dòng dữ liệu ${idx}`}</span>
+              <span class="item-card-title">${idx === 0 ? `<strong style="color: var(--primary-accent);">${t('mgr.tableHeaderTag')}</strong>` : t('mgr.tableRowLabel', { index: idx })}</span>
               ${idx > 0 ? `
-              <button class="btn-item-delete" data-action="delete-table-item" data-index="${idx}" title="Xóa dòng này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <button class="btn-item-delete" data-action="delete-table-item" data-index="${idx}" title="${t('canvas.delRowTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>` : ''}
             </div>
             <div class="item-card-body">
               <div class="prop-grid-2">
                 <div class="form-group-sm">
-                  <label>Cột 1:</label>
+                  <label>${t('mgr.tableCol1Label')}</label>
                   <input type="text" class="prop-input table-field-col1" data-index="${idx}" value="${row.col1}" />
                 </div>
                 <div class="form-group-sm">
-                  <label>Cột 2:</label>
+                  <label>${t('mgr.tableCol2Label')}</label>
                   <input type="text" class="prop-input table-field-col2" data-index="${idx}" value="${row.col2}" />
                 </div>
               </div>
               <div class="prop-grid-2" style="margin-top: 6px;">
                 <div class="form-group-sm">
-                  <label>Cột 3:</label>
+                  <label>${t('mgr.tableCol3Label')}</label>
                   <input type="text" class="prop-input table-field-col3" data-index="${idx}" value="${row.col3 || ''}" />
                 </div>
                 <div class="form-group-sm">
-                  <label>Cột 4 (tùy chọn):</label>
+                  <label>${t('mgr.tableCol4Label')}</label>
                   <input type="text" class="prop-input table-field-col4" data-index="${idx}" value="${row.col4 || ''}" />
                 </div>
               </div>
@@ -1662,42 +1663,42 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-table-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm dòng bảng mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.tableAddBtn')}
       </button>
     `;
   }
 
   private renderQuoteManager(items: QuoteItem[]): string {
     return `
-      <h4><i class="fa-solid fa-quote-left"></i> Trích dẫn & Lời chứng thực (${items.length})</h4>
+      <h4><i class="fa-solid fa-quote-left"></i> ${t('mgr.quoteTitle', { count: items.length })}</h4>
       <div class="inspector-items-list">
         ${items
           .map(
             (quote, idx) => `
           <div class="inspector-item-card" data-index="${idx}">
             <div class="item-card-header">
-              <span class="item-card-title"><i class="fa-solid fa-quote-left"></i> ${quote.author || `Trích dẫn ${idx + 1}`}</span>
-              <button class="btn-item-delete" data-action="delete-quote-item" data-index="${idx}" title="Xóa trích dẫn này">
-                <i class="fa-solid fa-trash-can"></i> Xóa
+              <span class="item-card-title"><i class="fa-solid fa-quote-left"></i> ${quote.author || t('mgr.quoteDefaultCard', { index: idx + 1 })}</span>
+              <button class="btn-item-delete" data-action="delete-quote-item" data-index="${idx}" title="${t('canvas.delQuoteTooltip')}">
+                <i class="fa-solid fa-trash-can"></i> ${t('mgr.deleteBtn')}
               </button>
             </div>
             <div class="item-card-body">
               <div class="form-group-sm">
-                <label>Lời trích dẫn / Nhận xét:</label>
+                <label>${t('mgr.quoteTextLabel')}</label>
                 <textarea class="prop-input quote-field-quote" data-index="${idx}" rows="2">${quote.quote}</textarea>
               </div>
               <div class="prop-grid-2" style="margin-top: 6px;">
                 <div class="form-group-sm">
-                  <label>Người nhận xét / Tác giả:</label>
+                  <label>${t('mgr.quoteAuthorLabel')}</label>
                   <input type="text" class="prop-input quote-field-author" data-index="${idx}" value="${quote.author}" />
                 </div>
                 <div class="form-group-sm">
-                  <label>Chức vụ / Vị trí:</label>
+                  <label>${t('mgr.quoteRoleLabel')}</label>
                   <input type="text" class="prop-input quote-field-role" data-index="${idx}" value="${quote.role || ''}" />
                 </div>
               </div>
               <div class="form-group-sm" style="margin-top: 6px;">
-                <label>Công ty / Tổ chức:</label>
+                <label>${t('mgr.quoteOrgLabel')}</label>
                 <input type="text" class="prop-input quote-field-org" data-index="${idx}" value="${quote.organization || ''}" />
               </div>
             </div>
@@ -1707,7 +1708,7 @@ export class RightInspector {
           .join('')}
       </div>
       <button id="btn-add-quote-item" class="btn btn-secondary-sm btn-full" style="margin-top: 10px;">
-        <i class="fa-solid fa-plus"></i> Thêm trích dẫn mới
+        <i class="fa-solid fa-plus"></i> ${t('mgr.quoteAddBtn')}
       </button>
     `;
   }
@@ -1723,10 +1724,10 @@ export class RightInspector {
         const starsCount = Math.round(level / 20);
         return '★'.repeat(starsCount) + '☆'.repeat(5 - starsCount);
       case 'text':
-        if (level >= 90) return 'Xuất sắc';
-        if (level >= 75) return 'Thành thạo';
-        if (level >= 50) return 'Khá';
-        return 'Cơ bản';
+        if (level >= 90) return t('canvas.skillLevelExcellent');
+        if (level >= 75) return t('canvas.skillLevelProficient');
+        if (level >= 50) return t('canvas.skillLevelFair');
+        return t('canvas.skillLevelBasic');
       case '%':
       default:
         return `${level}%`;
@@ -1870,11 +1871,11 @@ export class RightInspector {
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-exp"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm(`Bạn có chắc muốn xóa công việc này?`)) {
+        if (confirm(t('mgr.expDelConfirm'))) {
           content.experiences.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa vị trí công việc!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.expDeletedToast'), type: 'info' });
         }
       });
     });
@@ -1934,7 +1935,7 @@ export class RightInspector {
     this.element.querySelectorAll('.btn-add-bullet').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         const jobIdx = parseInt((e.currentTarget as HTMLElement).getAttribute('data-job-index') || '0', 10);
-        content.experiences[jobIdx].achievements.push('Thành tựu hoặc trách nhiệm công việc mới...');
+        content.experiences[jobIdx].achievements.push(t('mgr.expNewBullet'));
         stateManager.setContent(content);
         this.render();
       });
@@ -1943,26 +1944,26 @@ export class RightInspector {
     this.element.querySelector('#btn-add-experience-item')?.addEventListener('click', () => {
       content.experiences.push({
         id: `exp-${Date.now()}`,
-        role: 'Vị trí công việc mới',
-        company: 'Tên công ty / Doanh nghiệp',
+        role: t('mgr.expNewRole'),
+        company: t('mgr.expNewCompany'),
         startDate: '01/2024',
-        endDate: 'Hiện tại',
-        achievements: ['Mô tả trách nhiệm hoặc thành tích chính đạt được...'],
+        endDate: t('mgr.expNewEnd'),
+        achievements: [t('mgr.expNewAch')],
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm vị trí công việc mới!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.expAddedToast'), type: 'success' });
     });
 
     // --- Education Item Listeners ---
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-edu"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm(`Bạn có chắc muốn xóa bằng cấp này?`)) {
+        if (confirm(t('mgr.eduDelConfirm'))) {
           content.educations.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa mục học vấn!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.eduDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2010,26 +2011,26 @@ export class RightInspector {
     this.element.querySelector('#btn-add-education-item')?.addEventListener('click', () => {
       content.educations.push({
         id: `edu-${Date.now()}`,
-        degree: 'Bằng cấp / Khóa học mới',
-        school: 'Trường đào tạo / Học viện',
+        degree: t('mgr.eduNewDegree'),
+        school: t('mgr.eduNewSchool'),
         startDate: '2020',
         endDate: '2024',
-        details: 'Mô tả chuyên ngành hoặc đề tài nghiên cứu...',
+        details: t('mgr.eduNewDetails'),
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm mục học vấn mới!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.eduAddedToast'), type: 'success' });
     });
 
     // --- Contact Item Listeners ---
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-contact"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm(`Bạn có chắc muốn xóa mục liên hệ này?`)) {
+        if (confirm(t('mgr.contactDelConfirm'))) {
           content.contacts.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa mục liên hệ!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.contactDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2063,12 +2064,12 @@ export class RightInspector {
       content.contacts.push({
         id: `c-${Date.now()}`,
         icon: 'fa-link',
-        label: 'Liên kết',
-        value: 'thong-tin-lien-he-moi',
+        label: t('mgr.contactNewLabel'),
+        value: t('mgr.contactNewValue'),
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm mục liên hệ mới!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.contactAddedToast'), type: 'success' });
     });
 
     // --- Skills Item Listeners & Slider ---
@@ -2078,17 +2079,17 @@ export class RightInspector {
       content.skills.forEach((s: SkillItem) => (s.unit = unit as any));
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: `Đã đổi đơn vị đo lường kỹ năng sang: ${unit}`, type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.skillsUnitChangedToast', { unit }), type: 'success' });
     });
 
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-skill"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm(`Bạn có chắc muốn xóa kỹ năng này?`)) {
+        if (confirm(t('mgr.skillsDelConfirm'))) {
           content.skills.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa kỹ năng!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.skillsDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2151,25 +2152,25 @@ export class RightInspector {
       const currentUnit = (content.skills[0] && content.skills[0].unit) || '%';
       content.skills.push({
         id: `skill-${Date.now()}`,
-        name: 'Kỹ năng mới',
+        name: t('mgr.skillsNewName'),
         level: 80,
-        category: 'Chuyên môn',
+        category: t('mgr.skillsDefaultCat'),
         unit: currentUnit as any,
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm kỹ năng mới!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.skillsAddedToast'), type: 'success' });
     });
 
     // --- Certifications Listeners ---
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-cert"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm(`Bạn có chắc muốn xóa chứng chỉ này?`)) {
+        if (confirm(t('mgr.certDelConfirm'))) {
           content.certifications.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa chứng chỉ!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.certDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2201,24 +2202,24 @@ export class RightInspector {
     this.element.querySelector('#btn-add-cert-item')?.addEventListener('click', () => {
       content.certifications.push({
         id: `cert-${Date.now()}`,
-        name: 'Chứng chỉ mới đạt được',
-        issuer: 'Tổ chức cấp chứng chỉ',
+        name: t('mgr.certNewName'),
+        issuer: t('mgr.certNewIssuer'),
         date: '2024',
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm chứng chỉ mới!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.certAddedToast'), type: 'success' });
     });
 
     // --- Languages Listeners ---
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-lang"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm(`Bạn có chắc muốn xóa ngoại ngữ này?`)) {
+        if (confirm(t('mgr.langDelConfirm'))) {
           content.languages.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa ngoại ngữ!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.langDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2242,23 +2243,23 @@ export class RightInspector {
     this.element.querySelector('#btn-add-lang-item')?.addEventListener('click', () => {
       content.languages.push({
         id: `lang-${Date.now()}`,
-        language: 'Ngoại ngữ mới',
-        proficiency: 'Giao tiếp tốt',
+        language: t('mgr.langNewName'),
+        proficiency: t('mgr.langNewProf'),
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm ngoại ngữ mới!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.langAddedToast'), type: 'success' });
     });
 
     // --- Awards & Projects Listeners ---
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-award"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm(`Bạn có chắc muốn xóa thành tích này?`)) {
+        if (confirm(t('mgr.awardDelConfirm'))) {
           content.awards.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa thành tích!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.awardDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2266,23 +2267,23 @@ export class RightInspector {
     this.element.querySelector('#btn-add-award-item')?.addEventListener('click', () => {
       content.awards.push({
         id: `award-${Date.now()}`,
-        title: 'Thành tích mới đạt được',
-        organization: 'Cơ quan trao thưởng',
+        title: t('mgr.awardNewTitle'),
+        organization: t('mgr.awardNewOrg'),
         date: '2024',
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm thành tích mới!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.awardAddedToast'), type: 'success' });
     });
 
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-project"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm(`Bạn có chắc muốn xóa dự án này?`)) {
+        if (confirm(t('mgr.projDelConfirm'))) {
           content.projects.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa dự án!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.projDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2290,14 +2291,14 @@ export class RightInspector {
     this.element.querySelector('#btn-add-project-item')?.addEventListener('click', () => {
       content.projects.push({
         id: `proj-${Date.now()}`,
-        name: 'Dự án mới',
-        role: 'Trưởng nhóm / Thành viên',
+        name: t('mgr.projNewName'),
+        role: t('mgr.projNewRole'),
         date: '2024',
-        description: 'Mô tả tóm tắt mục tiêu và đóng góp trong dự án...',
+        description: t('mgr.projNewDesc'),
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm dự án mới!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.projAddedToast'), type: 'success' });
     });
 
     // --- Header Personal Listeners ---
@@ -2334,12 +2335,12 @@ export class RightInspector {
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-pub"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm('Bạn có chắc muốn xóa bài báo / nghiên cứu này?')) {
+        if (confirm(t('mgr.pubDelConfirm'))) {
           if (!content.publications) content.publications = [];
           content.publications.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa bài báo!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.pubDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2384,26 +2385,26 @@ export class RightInspector {
       if (!content.publications) content.publications = [];
       content.publications.push({
         id: `pub-${Date.now()}`,
-        title: 'Công trình nghiên cứu mới',
-        publisher: 'Tạp chí Khoa học & Đào tạo',
+        title: t('mgr.pubNewTitle'),
+        publisher: t('mgr.pubNewPublisher'),
         date: '2024',
-        description: 'Tóm tắt nội dung và đóng góp của nghiên cứu...',
+        description: t('mgr.pubNewDesc'),
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm công trình nghiên cứu!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.pubAddedToast'), type: 'success' });
     });
 
     // --- References Listeners ---
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-ref"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm('Bạn có chắc muốn xóa người tham chiếu này?')) {
+        if (confirm(t('mgr.refDelConfirm'))) {
           if (!content.references) content.references = [];
           content.references.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa người tham chiếu!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.refDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2457,27 +2458,27 @@ export class RightInspector {
       if (!content.references) content.references = [];
       content.references.push({
         id: `ref-${Date.now()}`,
-        name: 'TS. Nguyễn Văn A',
-        role: 'Trưởng bộ môn / Quản lý trực tiếp',
-        organization: 'Đại học Quốc gia Hà Nội',
-        email: 'nguyenvana@example.com',
+        name: t('mgr.refNewName'),
+        role: t('mgr.refNewRole'),
+        organization: t('mgr.refNewOrg'),
+        email: 'contact@example.com',
         phone: '0912 345 678',
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm người tham chiếu!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.refAddedToast'), type: 'success' });
     });
 
     // --- Interests Listeners ---
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-int"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm('Bạn có chắc muốn xóa sở thích này?')) {
+        if (confirm(t('mgr.intDelConfirm'))) {
           if (!content.interests) content.interests = [];
           content.interests.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa sở thích!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.intDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2504,25 +2505,25 @@ export class RightInspector {
       if (!content.interests) content.interests = [];
       content.interests.push({
         id: `int-${Date.now()}`,
-        name: 'Sở thích mới',
+        name: t('mgr.intNewName'),
         icon: 'fa-heart',
-        description: 'Mô tả ngắn gọn về niềm đam mê hoặc hoạt động...',
+        description: t('mgr.intNewDesc'),
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm sở thích mới!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.intAddedToast'), type: 'success' });
     });
 
     // --- Volunteering Listeners ---
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-vol"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm('Bạn có chắc muốn xóa hoạt động này?')) {
+        if (confirm(t('mgr.volDelConfirm'))) {
           if (!content.volunteering) content.volunteering = [];
           content.volunteering.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa hoạt động xã hội!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.volDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2576,27 +2577,27 @@ export class RightInspector {
       if (!content.volunteering) content.volunteering = [];
       content.volunteering.push({
         id: `vol-${Date.now()}`,
-        role: 'Tình nguyện viên',
-        organization: 'Tổ chức phi chính phủ / Dự án cộng đồng',
+        role: t('mgr.volNewRole'),
+        organization: t('mgr.volNewOrg'),
         startDate: '2023',
         endDate: '2024',
-        description: 'Mô tả hoạt động và đóng góp của bản thân...',
+        description: t('mgr.volNewDesc'),
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm hoạt động xã hội!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.volAddedToast'), type: 'success' });
     });
 
     // --- Simple List Listeners ---
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-list-item"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm('Bạn có chắc muốn xóa mục danh sách này?')) {
+        if (confirm(t('mgr.listDelConfirm'))) {
           if (!content.listItems) content.listItems = [];
           content.listItems.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa mục danh sách!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.listDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2623,24 +2624,24 @@ export class RightInspector {
       if (!content.listItems) content.listItems = [];
       content.listItems.push({
         id: `list-${Date.now()}`,
-        text: 'Mục danh sách mới',
-        subtext: 'Mô tả chi tiết bổ sung...',
+        text: t('mgr.listNewText'),
+        subtext: t('mgr.listNewSubtext'),
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm mục danh sách mới!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.listAddedToast'), type: 'success' });
     });
 
     // --- Checklist Listeners ---
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-checklist-item"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm('Bạn có chắc muốn xóa công việc này?')) {
+        if (confirm(t('mgr.checkDelConfirm'))) {
           if (!content.checklistItems) content.checklistItems = [];
           content.checklistItems.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa việc cần làm!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.checkDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2676,25 +2677,25 @@ export class RightInspector {
       if (!content.checklistItems) content.checklistItems = [];
       content.checklistItems.push({
         id: `check-${Date.now()}`,
-        text: 'Nhiệm vụ cần hoàn thành...',
+        text: t('mgr.checkNewText'),
         completed: false,
         priority: 'medium',
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm công việc cần làm!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.checkAddedToast'), type: 'success' });
     });
 
     // --- Numbered List Listeners ---
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-numbered-item"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm('Bạn có chắc muốn xóa bước này?')) {
+        if (confirm(t('mgr.numDelConfirm'))) {
           if (!content.numberedListItems) content.numberedListItems = [];
           content.numberedListItems.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa bước thực hiện!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.numDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2723,24 +2724,24 @@ export class RightInspector {
       content.numberedListItems.push({
         id: `num-${Date.now()}`,
         step: nextStep,
-        title: `Bước ${nextStep}: Tiêu đề quy trình`,
-        description: 'Mô tả chi tiết các thao tác thực hiện...',
+        title: t('mgr.numNewTitle', { step: nextStep }),
+        description: t('mgr.numNewDesc'),
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm bước quy trình mới!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.numAddedToast'), type: 'success' });
     });
 
     // --- Hierarchy Listeners ---
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-hierarchy-item"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm('Bạn có chắc muốn xóa nhân sự này?')) {
+        if (confirm(t('mgr.hierDelConfirm'))) {
           if (!content.hierarchyItems) content.hierarchyItems = [];
           content.hierarchyItems.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa nhân sự khỏi cấu trúc!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.hierDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2785,26 +2786,26 @@ export class RightInspector {
       if (!content.hierarchyItems) content.hierarchyItems = [];
       content.hierarchyItems.push({
         id: `hier-${Date.now()}`,
-        title: 'Họ tên nhân sự',
-        role: 'Vị trí / Chức danh',
+        title: t('mgr.hierNewTitle'),
+        role: t('mgr.hierNewRole'),
         level: 2,
-        description: 'Phòng ban / Dự án',
+        description: t('mgr.hierNewDesc'),
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm nhân sự vào cấu trúc!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.hierAddedToast'), type: 'success' });
     });
 
     // --- Table Listeners ---
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-table-item"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm('Bạn có chắc muốn xóa dòng này?')) {
+        if (confirm(t('mgr.tableDelConfirm'))) {
           if (!content.tableRows) content.tableRows = [];
           content.tableRows.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa dòng bảng!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.tableDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2849,26 +2850,26 @@ export class RightInspector {
       if (!content.tableRows) content.tableRows = [];
       content.tableRows.push({
         id: `row-${Date.now()}`,
-        col1: 'Dữ liệu 1',
-        col2: 'Dữ liệu 2',
-        col3: 'Dữ liệu 3',
-        col4: 'Dữ liệu 4',
+        col1: t('mgr.tableNewVal1'),
+        col2: t('mgr.tableNewVal2'),
+        col3: t('mgr.tableNewVal3'),
+        col4: t('mgr.tableNewVal4'),
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm dòng bảng mới!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.tableAddedToast'), type: 'success' });
     });
 
     // --- Quote Listeners ---
     this.element.querySelectorAll('.btn-item-delete[data-action="delete-quote-item"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-        if (confirm('Bạn có chắc muốn xóa lời chứng thực này?')) {
+        if (confirm(t('mgr.quoteDelConfirm'))) {
           if (!content.quotes) content.quotes = [];
           content.quotes.splice(idx, 1);
           stateManager.setContent(content);
           this.render();
-          eventBus.emit('ui:notification', { message: 'Đã xóa lời trích dẫn!', type: 'info' });
+          eventBus.emit('ui:notification', { message: t('mgr.quoteDeletedToast'), type: 'info' });
         }
       });
     });
@@ -2913,14 +2914,14 @@ export class RightInspector {
       if (!content.quotes) content.quotes = [];
       content.quotes.push({
         id: `quote-${Date.now()}`,
-        quote: 'Một nhân sự xuất sắc, trách nhiệm và có kỹ năng giải quyết vấn đề vượt trội.',
-        author: 'Nguyễn Văn Quản Lý',
-        role: 'Tech Lead / Giám Đốc Kỹ Thuật',
-        organization: 'Công ty Công nghệ ABC',
+        quote: t('mgr.quoteNewQuote'),
+        author: t('mgr.quoteNewAuthor'),
+        role: t('mgr.quoteNewRole'),
+        organization: t('mgr.quoteNewOrg'),
       });
       stateManager.setContent(content);
       this.render();
-      eventBus.emit('ui:notification', { message: 'Đã thêm lời chứng thực mới!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('mgr.quoteAddedToast'), type: 'success' });
     });
   }
 
@@ -2929,92 +2930,92 @@ export class RightInspector {
   private renderCustomTextManager(block: BlockNode): string {
     const rawContent = block.customContent ?? '';
     return `
-      <h4><i class="fa-solid fa-file-lines"></i> Soạn thảo Markdown & Kiểu dáng</h4>
+      <h4><i class="fa-solid fa-file-lines"></i> ${t('md.title')}</h4>
       
       <!-- Markdown Quick Toolbar -->
       <div class="md-editor-toolbar" style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; padding: 4px; background: #F1F5F9; border-radius: 6px; border: 1px solid #E2E8F0;">
-        <button type="button" class="btn-md-action" data-action="h1" title="Tiêu đề H1 (#) - Cỡ 13.5px, Màu tiêu đề CV"><strong># H1</strong></button>
-        <button type="button" class="btn-md-action" data-action="h2" title="Tiêu đề H2 (##) - Cỡ 12.8px, Màu tiêu đề CV"><strong>## H2</strong></button>
-        <button type="button" class="btn-md-action" data-action="h3" title="Tiêu đề H3 (###) - Cỡ 12.2px, Màu tiêu đề phụ CV"><strong>### H3</strong></button>
-        <button type="button" class="btn-md-action" data-action="h4" title="Tiêu đề H4 (####) - Cỡ 11.5px, Màu tiêu đề phụ CV"><strong>#### H4</strong></button>
-        <button type="button" class="btn-md-action" data-action="h5" title="Tiêu đề H5 (#####) - Cỡ 11px, Chữ đậm hoa"><strong>H5</strong></button>
-        <button type="button" class="btn-md-action" data-action="h6" title="Tiêu đề H6 (######) - Cỡ 10.3px, Chú thích nhỏ"><strong>H6</strong></button>
-        <button type="button" class="btn-md-action" data-action="bold" title="Chữ in đậm (**) - Màu chữ đậm CV"><i class="fa-solid fa-bold"></i></button>
-        <button type="button" class="btn-md-action" data-action="italic" title="Chữ in nghiêng (*)"><i class="fa-solid fa-italic"></i></button>
-        <button type="button" class="btn-md-action" data-action="bullet" title="Gạch đầu dòng (-) - Căn lề thẳng tắp chuẩn CV"><i class="fa-solid fa-list-ul"></i> Bullet</button>
-        <button type="button" class="btn-md-action" data-action="number" title="Danh sách số (1.)"><i class="fa-solid fa-list-ol"></i> Số</button>
-        <button type="button" class="btn-md-action" data-action="checkbox" title="Hộp kiểm việc làm (- [ ])"><i class="fa-regular fa-square-check"></i> Check</button>
-        <button type="button" class="btn-md-action" data-action="quote" title="Trích dẫn (>)"><i class="fa-solid fa-quote-left"></i> Quote</button>
-        <button type="button" class="btn-md-action" data-action="sample" title="Chèn mẫu nội dung tiêu chuẩn"><i class="fa-solid fa-wand-magic-sparkles"></i> Mẫu CV</button>
+        <button type="button" class="btn-md-action" data-action="h1" title="${t('md.h1Tooltip')}"><strong># H1</strong></button>
+        <button type="button" class="btn-md-action" data-action="h2" title="${t('md.h2Tooltip')}"><strong>## H2</strong></button>
+        <button type="button" class="btn-md-action" data-action="h3" title="${t('md.h3Tooltip')}"><strong>### H3</strong></button>
+        <button type="button" class="btn-md-action" data-action="h4" title="${t('md.h4Tooltip')}"><strong>#### H4</strong></button>
+        <button type="button" class="btn-md-action" data-action="h5" title="${t('md.h5Tooltip')}"><strong>H5</strong></button>
+        <button type="button" class="btn-md-action" data-action="h6" title="${t('md.h6Tooltip')}"><strong>H6</strong></button>
+        <button type="button" class="btn-md-action" data-action="bold" title="${t('md.boldTooltip')}"><i class="fa-solid fa-bold"></i></button>
+        <button type="button" class="btn-md-action" data-action="italic" title="${t('md.italicTooltip')}"><i class="fa-solid fa-italic"></i></button>
+        <button type="button" class="btn-md-action" data-action="bullet" title="${t('md.bulletTooltip')}"><i class="fa-solid fa-list-ul"></i> Bullet</button>
+        <button type="button" class="btn-md-action" data-action="number" title="${t('md.numberTooltip')}"><i class="fa-solid fa-list-ol"></i> #</button>
+        <button type="button" class="btn-md-action" data-action="checkbox" title="${t('md.checkTooltip')}"><i class="fa-regular fa-square-check"></i> Check</button>
+        <button type="button" class="btn-md-action" data-action="quote" title="${t('md.quoteTooltip')}"><i class="fa-solid fa-quote-left"></i> Quote</button>
+        <button type="button" class="btn-md-action" data-action="sample" title="${t('md.sampleTooltip')}"><i class="fa-solid fa-wand-magic-sparkles"></i> ${t('md.sampleBtn')}</button>
       </div>
 
       <div class="form-group-sm">
-        <textarea id="prop-custom-text-editor" class="prop-textarea" rows="10" placeholder="Soạn thảo Markdown hoặc dán văn bản..." style="width: 100%; font-size: 12px; font-family: monospace; line-height: 1.5; padding: 8px; border: 1px solid #CBD5E1; border-radius: 6px; resize: vertical;">${rawContent}</textarea>
+        <textarea id="prop-custom-text-editor" class="prop-textarea" rows="10" placeholder="${t('md.placeholder')}" style="width: 100%; font-size: 12px; font-family: monospace; line-height: 1.5; padding: 8px; border: 1px solid #CBD5E1; border-radius: 6px; resize: vertical;">${rawContent}</textarea>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
-          <span class="inspector-hint-text" id="prop-custom-text-count" style="font-size: 11px; color: var(--text-light);">${rawContent.length} ký tự</span>
-          <button id="btn-clear-custom-text" class="btn-text-sm" style="color: #EF4444; font-size: 11px;"><i class="fa-solid fa-trash-can"></i> Xóa sạch</button>
+          <span class="inspector-hint-text" id="prop-custom-text-count" style="font-size: 11px; color: var(--text-light);">${t('md.charCount', { count: rawContent.length })}</span>
+          <button id="btn-clear-custom-text" class="btn-text-sm" style="color: #EF4444; font-size: 11px;"><i class="fa-solid fa-trash-can"></i> ${t('md.clearBtn')}</button>
         </div>
       </div>
 
       <!-- Markdown & CV Typography Guide Card -->
       <div class="markdown-guide-card" style="margin-top: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; font-size: 11px; line-height: 1.5;">
         <div style="font-weight: 700; color: #1E293B; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
-          <i class="fa-brands fa-markdown" style="color: #3B82F6; font-size: 14px;"></i> Hướng dẫn Markdown & Màu sắc CV (H1 - H6):
+          <i class="fa-brands fa-markdown" style="color: #3B82F6; font-size: 14px;"></i> ${t('md.guideTitle')}
         </div>
         <table style="width: 100%; border-collapse: collapse; font-size: 10.5px;">
           <tbody>
             <tr style="border-bottom: 1px solid #E2E8F0;">
               <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7; width: 95px;"># H1</td>
-              <td style="padding: 3px 0; color: #475569;">Tiêu đề chính: Cỡ 13.5px, Màu tiêu đề CV</td>
+              <td style="padding: 3px 0; color: #475569;">${t('md.guideH1')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #E2E8F0;">
               <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">## H2</td>
-              <td style="padding: 3px 0; color: #475569;">Tiêu đề cấp 2: Cỡ 12.8px, Màu tiêu đề CV</td>
+              <td style="padding: 3px 0; color: #475569;">${t('md.guideH2')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #E2E8F0;">
               <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">### H3</td>
-              <td style="padding: 3px 0; color: #475569;">Tiêu đề phụ: Cỡ 12.2px, Màu tiêu đề phụ CV</td>
+              <td style="padding: 3px 0; color: #475569;">${t('md.guideH3')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #E2E8F0;">
               <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">#### H4</td>
-              <td style="padding: 3px 0; color: #475569;">Tiêu đề nhỏ: Cỡ 11.5px, Màu tiêu đề phụ CV</td>
+              <td style="padding: 3px 0; color: #475569;">${t('md.guideH4')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #E2E8F0;">
               <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">##### H5</td>
-              <td style="padding: 3px 0; color: #475569;">Nhãn mục hoa: Cỡ 11px, Màu chữ đậm CV</td>
+              <td style="padding: 3px 0; color: #475569;">${t('md.guideH5')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #E2E8F0;">
               <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">###### H6</td>
-              <td style="padding: 3px 0; color: #475569;">Chú thích nhỏ: Cỡ 10.3px, Màu chữ phụ nhạt</td>
+              <td style="padding: 3px 0; color: #475569;">${t('md.guideH6')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #E2E8F0;">
-              <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">**chữ in đậm**</td>
-              <td style="padding: 3px 0; color: #475569;">Nhấn mạnh: Màu chữ đậm CV</td>
+              <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">${t('md.guideBoldSyntax')}</td>
+              <td style="padding: 3px 0; color: #475569;">${t('md.guideBoldDesc')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #E2E8F0;">
-              <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">*chữ in nghiêng*</td>
-              <td style="padding: 3px 0; color: #475569;">In nghiêng thanh lịch</td>
+              <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">${t('md.guideItalicSyntax')}</td>
+              <td style="padding: 3px 0; color: #475569;">${t('md.guideItalicDesc')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #E2E8F0;">
-              <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">- Gạch đầu dòng</td>
-              <td style="padding: 3px 0; color: #475569;">Bullet căn lề thẳng hàng chuẩn 100%</td>
+              <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">${t('md.guideBulletSyntax')}</td>
+              <td style="padding: 3px 0; color: #475569;">${t('md.guideBulletDesc')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #E2E8F0;">
-              <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">1. Danh sách số</td>
-              <td style="padding: 3px 0; color: #475569;">Đánh số thứ tự tuần tự</td>
+              <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">${t('md.guideNumSyntax')}</td>
+              <td style="padding: 3px 0; color: #475569;">${t('md.guideNumDesc')}</td>
             </tr>
             <tr style="border-bottom: 1px solid #E2E8F0;">
-              <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">- [ ] hoặc - [x]</td>
-              <td style="padding: 3px 0; color: #475569;">Hộp kiểm việc cần làm (bấm chọn được)</td>
+              <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">${t('md.guideCheckSyntax')}</td>
+              <td style="padding: 3px 0; color: #475569;">${t('md.guideCheckDesc')}</td>
             </tr>
             <tr>
-              <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">> Trích dẫn</td>
-              <td style="padding: 3px 0; color: #475569;">Khung trích dẫn viền màu CV</td>
+              <td style="padding: 3px 0; font-family: monospace; font-weight: 600; color: #0284C7;">${t('md.guideQuoteSyntax')}</td>
+              <td style="padding: 3px 0; color: #475569;">${t('md.guideQuoteDesc')}</td>
             </tr>
           </tbody>
         </table>
         <div style="margin-top: 6px; font-size: 10px; color: #64748B;">
-          <i class="fa-solid fa-lightbulb" style="color: #F59E0B;"></i> Mẹo: Tiêu đề H1 đến H6 đã được hiệu chỉnh kích cỡ cân đối hoàn hảo cho CV, tránh bị quá to làm mất cân đối trang.
+          <i class="fa-solid fa-lightbulb" style="color: #F59E0B;"></i> ${t('md.guideTip')}
         </div>
       </div>
     `;
@@ -3028,7 +3029,7 @@ export class RightInspector {
     const updateCanvasContent = (raw: string) => {
       const canvasNode = document.querySelector(`[data-block-id="${block.id}"] .custom-text-content`);
       if (canvasNode) {
-        canvasNode.innerHTML = MarkdownParser.parse(raw) || 'Nhấp đúp hoặc bấm vào đây để nhập nội dung văn bản Markdown của bạn...';
+        canvasNode.innerHTML = MarkdownParser.parse(raw) || t('canvas.customTextPlaceholder');
       }
     };
 
@@ -3049,22 +3050,22 @@ export class RightInspector {
         const action = btn.getAttribute('data-action');
         switch (action) {
           case 'h1':
-            insertTextAtCursor('\n# Tiêu đề H1\n');
+            insertTextAtCursor(`\n# ${t('md.guideH1').split(':')[0]}\n`);
             break;
           case 'h2':
-            insertTextAtCursor('\n## Tiêu đề H2\n');
+            insertTextAtCursor(`\n## ${t('md.guideH2').split(':')[0]}\n`);
             break;
           case 'h3':
-            insertTextAtCursor('\n### Tiêu đề H3\n');
+            insertTextAtCursor(`\n### ${t('md.guideH3').split(':')[0]}\n`);
             break;
           case 'h4':
-            insertTextAtCursor('\n#### Tiêu đề H4\n');
+            insertTextAtCursor(`\n#### ${t('md.guideH4').split(':')[0]}\n`);
             break;
           case 'h5':
-            insertTextAtCursor('\n##### Tiêu đề H5\n');
+            insertTextAtCursor(`\n##### ${t('md.guideH5').split(':')[0]}\n`);
             break;
           case 'h6':
-            insertTextAtCursor('\n###### Tiêu đề H6\n');
+            insertTextAtCursor(`\n###### ${t('md.guideH6').split(':')[0]}\n`);
             break;
           case 'bold':
             insertTextAtCursor('**', '**');
@@ -3073,24 +3074,19 @@ export class RightInspector {
             insertTextAtCursor('*', '*');
             break;
           case 'bullet':
-            insertTextAtCursor('\n- Gạch đầu dòng: ');
+            insertTextAtCursor(t('md.insertBulletText'));
             break;
           case 'number':
-            insertTextAtCursor('\n1. Bước hoặc danh sách số');
+            insertTextAtCursor(t('md.insertNumText'));
             break;
           case 'checkbox':
-            insertTextAtCursor('\n- [ ] Nhiệm vụ cần hoàn thành');
+            insertTextAtCursor(t('md.insertCheckText'));
             break;
           case 'quote':
-            insertTextAtCursor('\n> Phương châm hoặc lời trích dẫn ấn tượng\n');
+            insertTextAtCursor(t('md.insertQuoteText'));
             break;
           case 'sample':
-            const sampleText = `### KỸ NĂNG CHUYÊN MÔN
-- **Lập trình và phát triển hệ thống:** Có kiến thức chuyên môn sâu về xây dựng kiến trúc, giải thuật và tối ưu hóa hiệu năng ứng dụng.
-- **Thiết kế và phát triển học liệu:** Xây dựng giáo trình, bài giảng, tài liệu hướng dẫn thực hành và bài tập theo chuẩn đầu ra.
-- **Giảng dạy và hướng dẫn dự án:** Tổ chức đào tạo theo định hướng thực hành, hướng dẫn học viên phát triển sản phẩm thực tế.
-- **Phân tích và giải quyết vấn đề:** Phân tích yêu cầu bài toán, thiết kế giải pháp linh hoạt và xử lý lỗi nhanh chóng.`;
-            customTextarea.value = sampleText;
+            customTextarea.value = t('md.sampleContent');
             customTextarea.dispatchEvent(new Event('input'));
             customTextarea.dispatchEvent(new Event('blur'));
             break;
@@ -3101,7 +3097,7 @@ export class RightInspector {
     if (customTextarea) {
       customTextarea.addEventListener('input', () => {
         block.customContent = customTextarea.value;
-        if (countSpan) countSpan.textContent = `${customTextarea.value.length} ký tự`;
+        if (countSpan) countSpan.textContent = t('md.charCount', { count: customTextarea.value.length });
         updateCanvasContent(customTextarea.value);
       });
 
@@ -3111,10 +3107,10 @@ export class RightInspector {
       });
 
       this.element.querySelector('#btn-clear-custom-text')?.addEventListener('click', () => {
-        if (confirm('Bạn có chắc muốn xóa sạch nội dung khối văn bản này?')) {
+        if (confirm(t('md.clearConfirm'))) {
           customTextarea.value = '';
           block.customContent = '';
-          if (countSpan) countSpan.textContent = '0 ký tự';
+          if (countSpan) countSpan.textContent = t('md.charCount', { count: 0 });
           updateCanvasContent('');
           stateManager.updateBlock(block);
         }
@@ -3138,16 +3134,16 @@ export class RightInspector {
           ${options.hint ? `<span class="color-control-hint">${options.hint}</span>` : ''}
         </div>
         <div class="color-picker-input-row">
-          <div class="color-swatch-box" style="background-color: ${val};" title="Nhấp để mở bảng chọn màu">
+          <div class="color-swatch-box" style="background-color: ${val};" title="${t('color.openPickerTooltip')}">
             <input type="color" id="${options.id}-picker" class="color-swatch-picker" value="${val}" />
           </div>
-          <input type="text" id="${options.id}-text" class="color-hex-text" value="${val.toUpperCase()}" maxlength="9" placeholder="#000000" spellcheck="false" title="Nhập hoặc dán mã màu HEX" />
-          <button type="button" class="btn-copy-color" data-target="${options.id}-text" title="Sao chép mã màu HEX">
+          <input type="text" id="${options.id}-text" class="color-hex-text" value="${val.toUpperCase()}" maxlength="9" placeholder="#000000" spellcheck="false" title="${t('color.hexInputTooltip')}" />
+          <button type="button" class="btn-copy-color" data-target="${options.id}-text" title="${t('color.copyTooltip')}">
             <i class="fa-regular fa-copy"></i>
           </button>
           ${
             options.allowReset
-              ? `<button type="button" id="${options.id}-reset" class="btn-reset-color" title="${options.resetTooltip || 'Đặt lại màu mặc định'}"><i class="fa-solid fa-rotate-left"></i></button>`
+              ? `<button type="button" id="${options.id}-reset" class="btn-reset-color" title="${options.resetTooltip || t('color.resetDefaultTooltip')}"><i class="fa-solid fa-rotate-left"></i></button>`
               : ''
           }
         </div>
@@ -3302,7 +3298,7 @@ export class RightInspector {
           }, 1500);
         }
         eventBus.emit('ui:notification', {
-          message: `Đã sao chép mã màu: ${textToCopy} vào bộ nhớ tạm!`,
+          message: t('color.copiedToast', { hex: textToCopy }),
           type: 'success',
         });
       } catch (err) {
@@ -3311,7 +3307,7 @@ export class RightInspector {
           input.select();
           document.execCommand('copy');
           eventBus.emit('ui:notification', {
-            message: `Đã sao chép mã màu: ${textToCopy}`,
+            message: t('color.copiedToast', { hex: textToCopy }),
             type: 'success',
           });
         }
@@ -3336,15 +3332,21 @@ export class RightInspector {
 
     eventBus.on('canvas:page-added', () => {
       if (!stateManager.getSelectedBlock()) {
+        const count = stateManager.getProject().pageCount;
         const badge = this.element.querySelector('.prop-val-badge-page-count');
-        if (badge) badge.textContent = `${stateManager.getProject().pageCount} trang`;
+        if (badge) badge.textContent = t('inspector.pageCountVal', { count });
+        const delBtn = this.element.querySelector('#btn-del-page') as HTMLButtonElement | null;
+        if (delBtn) delBtn.disabled = count <= 1;
       }
     });
 
     eventBus.on('canvas:page-deleted', () => {
       if (!stateManager.getSelectedBlock()) {
+        const count = stateManager.getProject().pageCount;
         const badge = this.element.querySelector('.prop-val-badge-page-count');
-        if (badge) badge.textContent = `${stateManager.getProject().pageCount} trang`;
+        if (badge) badge.textContent = t('inspector.pageCountVal', { count });
+        const delBtn = this.element.querySelector('#btn-del-page') as HTMLButtonElement | null;
+        if (delBtn) delBtn.disabled = count <= 1;
       }
     });
 
@@ -3359,6 +3361,11 @@ export class RightInspector {
       const badge = this.element.querySelector('#col-split-val-badge');
       if (slider) slider.value = `${leftWidthPercent}`;
       if (badge) badge.textContent = `${leftWidthPercent}% | ${100 - leftWidthPercent}%`;
+    });
+
+    eventBus.on('i18n:language-changed', () => {
+      this.resizerElement.title = t('inspector.resizerTooltip');
+      this.render();
     });
   }
 }

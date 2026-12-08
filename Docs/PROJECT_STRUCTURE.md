@@ -1,24 +1,25 @@
 # Sơ Đồ Cấu Trúc Dự Án (Project Structure)
-**EXP MyCV Studio v1.7.1 - Professional CV Creator**
+**EXP MyCV Studio v1.8 - Professional CV Creator**
 
-Dưới đây là cây thư mục và mô tả chi tiết của từng tệp trong dự án **EXP MyCV Studio v1.7.1**:
+Dưới đây là cây thư mục và mô tả chi tiết của từng tệp trong dự án **EXP MyCV Studio v1.8**:
 
 ```
 MYCV/
 ├── Docs/                              # Toàn bộ tài liệu dự án
-│   ├── README.md                      # Giới thiệu tổng quan & các tính năng chính v1.7.1
+│   ├── README.md                      # Giới thiệu tổng quan & các tính năng chính v1.8
 │   ├── ARCHITECTURE.md                # Kiến trúc System of Systems & Design Patterns
 │   ├── USER_GUIDE.md                  # Hướng dẫn sử dụng chi tiết từng chức năng & kiểu hiển thị
 │   ├── DEVELOPER_GUIDE.md             # Hướng dẫn kỹ thuật cho lập trình viên & mở rộng
 │   └── PROJECT_STRUCTURE.md           # Sơ đồ cấu trúc file và thư mục
 │
 ├── release/                           # Bản phát hành phân phối người dùng
-│   ├── EXP_MyCV_Studio_v1.7.1.exe       # File chạy Portable chạy ngay không cần cài đặt
-│   └── EXP_MyCV_Studio_v1.7.1_Setup.exe # File cài đặt Windows Setup (NSIS)
+│   ├── EXP_MyCV_Studio_v1.8.exe       # File chạy Portable chạy ngay không cần cài đặt
+│   ├── EXP_MyCV_Studio_v1.8.msi       # Bộ cài đặt Windows Installer (.msi)
+│   └── EXP_MyCV_Studio_v1.8_Setup.exe # File cài đặt Windows Setup (NSIS)
 │
 ├── src/                               # Mã nguồn Frontend TypeScript & Giao diện
 │   ├── data/                          # Dữ liệu khởi tạo & Mẫu nội dung
-│   │   ├── sampleCV.ts                # Dữ liệu CV tiếng Việt mẫu chuẩn & thiết lập mặc định
+│   │   ├── sampleCV.ts                # Dữ liệu CV tiếng Anh mặc định & thiết lập chuẩn
 │   │   └── templates.ts               # Thư viện 16 mẫu CV chuyên nghiệp theo ngành nghề
 │   │
 │   ├── styles/                        # Hệ thống Style & CSS
@@ -29,6 +30,11 @@ MYCV/
 │   │
 │   │
 │   ├── systems/                       # Các phân hệ độc lập (System of Systems)
+│   │   ├── i18n/                      # Phân hệ Đa Ngôn Ngữ (8 ngôn ngữ, mặc định Tiếng Anh)
+│   │   │   ├── I18nManager.ts         # Quản lý ngôn ngữ & hàm t() + sự kiện chuyển ngữ
+│   │   │   ├── types.ts               # Danh sách SupportedLanguage (en, vi, zh, ja, ko, fr, de, es)
+│   │   │   └── locales/               # Từ điển bản dịch cho từng ngôn ngữ
+│   │   │
 │   │   ├── core/                      # Phân hệ Lõi & Quản lý vòng đời
 │   │   │   ├── EventBus.ts            # Observer Pattern (Pub/Sub) kết nối các phân hệ
 │   │   │   ├── StateManager.ts        # Central Store quản lý trạng thái, tự động lưu
@@ -70,7 +76,7 @@ MYCV/
 │   │   └── system.ts                  # Kiểu ISubsystem và SystemEventMap
 │   │
 │   ├── ui/                            # Các thành phần Giao diện Người dùng (View Layer)
-│   │   ├── TopNavbar.ts               # Thanh tiêu đề trên cùng (EXP MyCV v1.4, Tạo CV, Mở, Lưu, Xuất PDF)
+│   │   ├── TopNavbar.ts               # Thanh tiêu đề trên cùng (EXP MyCV v1.8, Ngôn ngữ, Tạo CV, Mở, Lưu, Xuất PDF)
 │   │   ├── RibbonToolbar.ts           # Thanh Ribbon chuẩn Word (Font, Cỡ, Căn lề, Scope Selector)
 │   │   ├── LeftSidebar.ts             # Sidebar trái (Thêm 16 khối, Chọn 8 bố cục, Bảng màu & Font)
 │   │   ├── RightInspector.ts          # Panel phải (Kiểu hiển thị theo từng khối, 7 màu chi tiết, 24 Presets, Quản lý items)
@@ -84,12 +90,12 @@ MYCV/
 │   ├── src/
 │   │   ├── main.rs                    # Điểm khởi chạy nhị phân Windows
 │   │   └── lib.rs                     # Định nghĩa Tauri IPC Commands (Lưu thư mục dự án cạnh app)
-│   ├── Cargo.toml                     # Cấu hình gói Rust & Dependencies (v1.4.0)
-│   ├── tauri.conf.json                # Cấu hình Tauri (EXP MyCV Studio v1.4, maximized: true, title)
+│   ├── Cargo.toml                     # Cấu hình gói Rust & Dependencies (v1.8.0)
+│   ├── tauri.conf.json                # Cấu hình Tauri (EXP MyCV Studio v1.8, maximized: true, title)
 │   └── icons/                         # Biểu tượng ứng dụng đa kích thước (.ico, .png)
 │
 ├── index.html                         # Điểm vào HTML chính, nạp Google Fonts & Font Awesome
-├── package.json                       # Khai báo thư viện Node.js, Scripts (v1.4.0)
+├── package.json                       # Khai báo thư viện Node.js, Scripts (v1.8.0)
 ├── tsconfig.json                      # Cấu hình TypeScript compiler
 └── vite.config.ts                     # Cấu hình trình đóng gói Vite
 ```

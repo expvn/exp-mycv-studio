@@ -1,6 +1,14 @@
-# EXP MyCV Studio v1.7.1 - Professional CV Creator (Desktop & Web)
+# EXP MyCV Studio v1.8 - Professional CV Creator (Desktop & Web)
 
 **EXP MyCV Studio** (Tagline: *Professional CV Creator*) là một ứng dụng máy tính (Desktop App) chuyên nghiệp được xây dựng dựa trên **Tauri 2** và kiến trúc **Hệ thống của các Hệ thống (System of Systems)**. Ứng dụng cung cấp bộ công cụ toàn diện lấy cảm hứng từ các phần mềm thiết kế và soạn thảo hàng đầu như **Microsoft Word, Figma, Adobe Photoshop và Adobe Illustrator**, giúp người dùng dễ dàng tạo, tùy biến, xuất bản và lưu trữ các mẫu CV đẹp mắt, chuẩn mực và sắc nét.
+
+---
+
+## 🌟 Điểm mới trong Phiên bản 1.8 (Hệ thống Đa Ngôn Ngữ - 8 Ngôn Ngữ, Mặc Định Tiếng Anh)
+
+1. **Phân hệ Đa Ngôn Ngữ Kiến Trúc SoS (`I18nManager`):**
+   - Khởi chạy mặc định bằng **Tiếng Anh (English)** chuẩn quốc tế, đi kèm bộ từ điển dịch đầy đủ cho **8 ngôn ngữ phổ biến**: English, Tiếng Việt, 中文 (简体), 日本語, 한국어, Français, Deutsch và Español.
+   - Cho phép chuyển đổi tức thì ngay trên thanh Topbar với cập nhật Reactive qua `EventBus` (`i18n:language-changed`), tự động làm mới toàn bộ nhãn nút, tooltip, preset, 16 mẫu CV và tiêu đề khối mặc định chưa chỉnh sửa.
 
 ---
 

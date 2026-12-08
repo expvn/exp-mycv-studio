@@ -2,12 +2,32 @@ import { projectManager, ProjectSummary } from '../systems/persistence/ProjectMa
 import { stateManager } from '../systems/core/StateManager';
 import { eventBus } from '../systems/core/EventBus';
 import { TEMPLATES } from '../data/templates';
-import { THEME_PRESETS } from '../systems/theme/ThemeManager';
+import { getLocalizedThemePresets } from '../systems/theme/ThemeManager';
 import { PageSizePreset, LayoutMode, PageDimensions } from '../types/canvas';
 import { canvasEngine } from '../systems/canvas/CanvasEngine';
+import { ElementFactory } from '../systems/elements/ElementFactory';
+import { t } from '../systems/i18n/I18nManager';
+
+const TEMPLATE_CATEGORY_KEY_MAP: Record<string, string> = {
+  'Công nghệ thông tin': 'tplCat.tech',
+  'Thiết kế & Sáng tạo': 'tplCat.design',
+  'Marketing & Truyền thông': 'tplCat.marketing',
+  'Tài chính & Ngân hàng': 'tplCat.finance',
+  'Kỹ thuật & Sản xuất': 'tplCat.engineering',
+  'Nhân sự & Hành chính': 'tplCat.hr',
+  'Vận tải & Chuỗi cung ứng': 'tplCat.supplyChain',
+  'Quản lý & Dự án': 'tplCat.management',
+  'Y tế & Dược phẩm': 'tplCat.pharma',
+  'Kiến trúc & Xây dựng': 'tplCat.architecture',
+  'Luật & Pháp chế': 'tplCat.legal',
+  'Thực tập sinh & Fresher': 'tplCat.fresher',
+  'Tùy biến tự do': 'tplCat.blank',
+};
 
 export class ModalDialogs {
   private container: HTMLElement;
+  private activeModalId: string | null = null;
+  private activeModalData: any = null;
 
   constructor() {
     this.container = document.createElement('div');
@@ -31,14 +51,24 @@ export class ModalDialogs {
     eventBus.on('ui:notification', ({ message, type }) => {
       this.showToast(message, type || 'info');
     });
+
+    eventBus.on('i18n:language-changed', () => {
+      if (this.activeModalId) {
+        this.openModal(this.activeModalId, this.activeModalData);
+      }
+    });
   }
 
   public closeModal(): void {
+    this.activeModalId = null;
+    this.activeModalData = null;
     this.container.innerHTML = '';
   }
 
   private openModal(modalId: string, data?: any): void {
     this.closeModal();
+    this.activeModalId = modalId;
+    this.activeModalData = data;
 
     switch (modalId) {
       case 'new-project':
@@ -62,7 +92,12 @@ export class ModalDialogs {
     const modal = document.createElement('div');
     modal.className = 'modal-backdrop';
 
-    const uniqueCategories = Array.from(new Set(TEMPLATES.map((t) => t.category))).filter((c) => c !== 'Tùy biến tự do');
+    const uniqueCategories = Array.from(new Set(TEMPLATES.map((tpl) => tpl.category))).filter((c) => c !== 'Tùy biến tự do');
+    const localizedThemes = getLocalizedThemePresets();
+    const getCategoryLabel = (rawCat: string): string => {
+      const key = TEMPLATE_CATEGORY_KEY_MAP[rawCat];
+      return key ? t(key) : rawCat;
+    };
 
     modal.innerHTML = `
       <div class="modal-card modal-card-xl">
@@ -72,8 +107,8 @@ export class ModalDialogs {
               <i class="fa-solid fa-file-circle-plus"></i>
             </div>
             <div>
-              <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #0F172A;">Tạo Dự Án CV Mới</h3>
-              <p style="margin: 2px 0 0; font-size: 11.5px; color: #64748B;">Khởi tạo hồ sơ xin việc chuyên nghiệp từ các mẫu tuyển dụng chuẩn quốc tế hoặc tạo trang trống tự do.</p>
+              <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #0F172A;">${t('modal.newProjTitle')}</h3>
+              <p style="margin: 2px 0 0; font-size: 11.5px; color: #64748B;">${t('modal.newProjSubtitle')}</p>
             </div>
           </div>
           <button class="btn-close-modal">&times;</button>
@@ -81,10 +116,10 @@ export class ModalDialogs {
 
         <div class="modal-tabs-header">
           <button class="modal-tab-btn active" data-tab="tab-templates">
-            <i class="fa-solid fa-layer-group"></i> Chọn từ Mẫu có sẵn (${TEMPLATES.length} mẫu)
+            <i class="fa-solid fa-layer-group"></i> ${t('modal.tabTemplates', { count: TEMPLATES.length })}
           </button>
           <button class="modal-tab-btn" data-tab="tab-blank">
-            <i class="fa-solid fa-file"></i> Tạo CV Trống (Tùy biến từ đầu)
+            <i class="fa-solid fa-file"></i> ${t('modal.tabBlank')}
           </button>
         </div>
 
@@ -92,36 +127,43 @@ export class ModalDialogs {
           <!-- Tab 1: Template Selection -->
           <div id="tab-templates" class="modal-tab-pane active">
             <div class="template-filter-bar">
-              <span class="filter-label"><i class="fa-solid fa-filter"></i> Lọc ngành nghề:</span>
-              <button class="tpl-filter-pill active" data-filter="all">Tất cả (${TEMPLATES.length})</button>
-              ${uniqueCategories.map((cat) => `<button class="tpl-filter-pill" data-filter="${cat}">${cat}</button>`).join('')}
+              <span class="filter-label"><i class="fa-solid fa-filter"></i> ${t('modal.filterIndustry')}</span>
+              <button class="tpl-filter-pill active" data-filter="all">${t('modal.filterAll', { count: TEMPLATES.length })}</button>
+              ${uniqueCategories.map((cat) => `<button class="tpl-filter-pill" data-filter="${cat}">${getCategoryLabel(cat)}</button>`).join('')}
             </div>
 
             <div class="templates-grid">
-              ${TEMPLATES.map((tpl) => `
+              ${TEMPLATES.map((tpl) => {
+                const tplName = t(`tpl.${tpl.id}.name`);
+                const tplSubtitle = t(`tpl.${tpl.id}.subtitle`);
+                const tplBadge = t(`tpl.${tpl.id}.badge`);
+                const tplDesc = t(`tpl.${tpl.id}.desc`);
+                const tplCatLabel = getCategoryLabel(tpl.category);
+                return `
                 <div class="template-card" data-category="${tpl.category}" data-id="${tpl.id}">
                   <div class="template-card-top" style="border-top: 3px solid ${tpl.accentColor};">
                     <div class="tpl-card-header">
                       <div class="tpl-icon" style="background: ${tpl.accentColor}18; color: ${tpl.accentColor};">
                         <i class="fa-solid ${tpl.icon}"></i>
                       </div>
-                      <span class="tpl-badge" style="background: ${tpl.accentColor}18; color: ${tpl.accentColor};">${tpl.badge}</span>
+                      <span class="tpl-badge" style="background: ${tpl.accentColor}18; color: ${tpl.accentColor};">${tplBadge}</span>
                     </div>
-                    <h4 class="tpl-title">${tpl.name}</h4>
-                    <div class="tpl-subtitle">${tpl.subtitle}</div>
-                    <p class="tpl-desc">${tpl.description}</p>
+                    <h4 class="tpl-title">${tplName}</h4>
+                    <div class="tpl-subtitle">${tplSubtitle}</div>
+                    <p class="tpl-desc">${tplDesc}</p>
                     <div class="tpl-tags">
-                      ${tpl.tags.map((t) => `<span class="tpl-tag-chip">${t}</span>`).join('')}
+                      ${tpl.tags.map((tag) => `<span class="tpl-tag-chip">${tag}</span>`).join('')}
                     </div>
                   </div>
                   <div class="template-card-footer">
-                    <span class="tpl-category-tag"><i class="fa-solid fa-tag"></i> ${tpl.category}</span>
+                    <span class="tpl-category-tag"><i class="fa-solid fa-tag"></i> ${tplCatLabel}</span>
                     <button class="btn btn-primary-sm btn-use-template" data-id="${tpl.id}">
-                      <i class="fa-solid fa-check"></i> Chọn mẫu này
+                      <i class="fa-solid fa-check"></i> ${t('modal.useTemplateBtn')}
                     </button>
                   </div>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           </div>
 
@@ -130,43 +172,43 @@ export class ModalDialogs {
             <div class="blank-cv-form-container">
               <div class="form-row-2">
                 <div class="form-group-sm">
-                  <label for="new-cv-name">Tên dự án CV: <span style="color: #EF4444;">*</span></label>
-                  <input type="text" id="new-cv-name" class="modal-input" value="CV_Cua_Toi_${new Date().getFullYear()}" placeholder="Ví dụ: CV_Fullstack_Dev_2026" />
+                  <label for="new-cv-name">${t('modal.blankProjName')} <span style="color: #EF4444;">*</span></label>
+                  <input type="text" id="new-cv-name" class="modal-input" value="${t('topbar.defaultProjectName')}_${new Date().getFullYear()}" placeholder="${t('modal.blankProjNamePlaceholder')}" />
                 </div>
                 <div class="form-group-sm">
-                  <label for="new-cv-fullname">Họ và tên ứng viên:</label>
-                  <input type="text" id="new-cv-fullname" class="modal-input" value="NGUYỄN VĂN A" placeholder="Ví dụ: NGUYỄN VĂN A" />
+                  <label for="new-cv-fullname">${t('modal.blankFullName')}</label>
+                  <input type="text" id="new-cv-fullname" class="modal-input" value="${t('modal.blankFullNameDefault')}" placeholder="${t('modal.blankFullNamePlaceholder')}" />
                 </div>
               </div>
 
               <div class="form-row-2" style="margin-top: 12px;">
                 <div class="form-group-sm">
-                  <label for="new-cv-jobtitle">Vị trí / Chức danh ứng tuyển:</label>
-                  <input type="text" id="new-cv-jobtitle" class="modal-input" value="CHUYÊN VIÊN KINH DOANH" placeholder="Ví dụ: KỸ SƯ PHẦN MỀM" />
+                  <label for="new-cv-jobtitle">${t('modal.blankJobTitle')}</label>
+                  <input type="text" id="new-cv-jobtitle" class="modal-input" value="${t('modal.blankJobTitleDefault')}" placeholder="${t('modal.blankJobTitlePlaceholder')}" />
                 </div>
                 <div class="form-group-sm">
-                  <label for="new-cv-page-preset">Khổ trang CV:</label>
+                  <label for="new-cv-page-preset">${t('modal.blankPagePreset')}</label>
                   <select id="new-cv-page-preset" class="modal-select">
-                    <option value="A4" selected>Khổ A4 (210 × 297 mm) - Tiêu chuẩn quốc tế</option>
-                    <option value="Letter">Khổ Letter (8.5 × 11 inch) - Chuẩn Mỹ & Canada</option>
-                    <option value="A5">Khổ A5 (148 × 210 mm) - Mini CV</option>
-                    <option value="A3">Khổ A3 (297 × 420 mm) - Khổ lớn</option>
+                    <option value="A4" selected>${t('modal.blankA4Option')}</option>
+                    <option value="Letter">${t('modal.blankLetterOption')}</option>
+                    <option value="A5">${t('modal.blankA5Option')}</option>
+                    <option value="A3">${t('modal.blankA3Option')}</option>
                   </select>
                 </div>
               </div>
 
               <div class="form-row-2" style="margin-top: 12px;">
                 <div class="form-group-sm">
-                  <label for="new-cv-layout-mode">Chế độ thiết kế ban đầu:</label>
+                  <label for="new-cv-layout-mode">${t('modal.blankLayoutMode')}</label>
                   <select id="new-cv-layout-mode" class="modal-select">
-                    <option value="flow" selected>Bố cục Cột Thông minh (Flow Layout - Tự động xếp ngăn nắp)</option>
-                    <option value="freeform">Bố cục Tự do (Freeform Canvas - Kéo thả tự do như Figma/Illustrator)</option>
+                    <option value="flow" selected>${t('modal.blankFlowOption')}</option>
+                    <option value="freeform">${t('modal.blankFreeformOption')}</option>
                   </select>
                 </div>
                 <div class="form-group-sm">
-                  <label>Bảng màu chủ đạo khởi đầu:</label>
+                  <label>${t('modal.blankThemeLabel')}</label>
                   <div class="theme-swatch-picker" id="new-cv-theme-picker">
-                    ${THEME_PRESETS.map((p, idx) => `
+                    ${localizedThemes.map((p, idx) => `
                       <label class="theme-swatch-item ${idx === 0 ? 'selected' : ''}" title="${p.name} - ${p.desc}">
                         <input type="radio" name="new-cv-theme" value="${p.id}" ${idx === 0 ? 'checked' : ''} style="display: none;" />
                         <span class="swatch-circle" style="background: ${p.primary};"></span>
@@ -179,13 +221,13 @@ export class ModalDialogs {
 
               <div class="blank-notice-box" style="margin-top: 16px;">
                 <i class="fa-solid fa-circle-info"></i>
-                <p>CV Trống sẽ khởi tạo sẵn khung thông tin cá nhân và liên hệ cơ bản. Sau khi tạo xong, bạn có thể tự do bấm vào <strong>"Thêm khối"</strong> ở thanh công cụ bên trái để thêm Kinh nghiệm, Học vấn, Kỹ năng, Chứng chỉ, Dự án bất cứ lúc nào!</p>
+                <p>${t('modal.blankNotice')}</p>
               </div>
 
               <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
-                <button class="btn btn-secondary btn-close-modal">Hủy</button>
+                <button class="btn btn-secondary btn-close-modal">${t('modal.cancelBtn')}</button>
                 <button id="btn-submit-create-blank" class="btn btn-create-cv" style="padding: 8px 18px; font-size: 13px;">
-                  <i class="fa-solid fa-check"></i> Bắt đầu tạo CV trống
+                  <i class="fa-solid fa-check"></i> ${t('modal.createBlankBtn')}
                 </button>
               </div>
             </div>
@@ -194,9 +236,9 @@ export class ModalDialogs {
 
         <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
           <div style="font-size: 11.5px; color: var(--text-light);">
-            <i class="fa-solid fa-lightbulb" style="color: #F59E0B;"></i> Mẹo: Bạn luôn có thể lưu lại dự án bằng nút <strong>"Lưu dự án"</strong> bất kỳ lúc nào.
+            <i class="fa-solid fa-lightbulb" style="color: #F59E0B;"></i> ${t('modal.tipSaveProject')}
           </div>
-          <button class="btn btn-secondary btn-close-modal">Đóng</button>
+          <button class="btn btn-secondary btn-close-modal">${t('modal.closeBtn')}</button>
         </div>
       </div>
     `;
@@ -240,11 +282,21 @@ export class ModalDialogs {
 
     // Template selection actions
     const applyTemplate = (tplId: string) => {
-      const template = TEMPLATES.find((t) => t.id === tplId);
+      const template = TEMPLATES.find((tpl) => tpl.id === tplId);
       if (!template) return;
 
-      if (confirm(`Bạn có chắc muốn tạo CV mới theo mẫu "${template.name}"? (Dữ liệu chưa lưu của CV hiện tại có thể bị thay thế)`)) {
-        stateManager.createNewProject(template.project, template.content);
+      const localizedName = t(`tpl.${template.id}.name`);
+      if (confirm(t('modal.confirmUseTemplate', { name: localizedName }))) {
+        const clonedProj = JSON.parse(JSON.stringify(template.project));
+        if (Array.isArray(clonedProj.blocks)) {
+          clonedProj.blocks = clonedProj.blocks.map((blk: any) => ({
+            ...blk,
+            title: ElementFactory.isDefaultTitleForType(blk.type, blk.title)
+              ? ElementFactory.getDefaultTitle(blk.type)
+              : blk.title,
+          }));
+        }
+        stateManager.createNewProject(clonedProj, template.content);
         this.closeModal();
         setTimeout(() => canvasEngine.fitToScreen(), 200);
       }
@@ -284,22 +336,28 @@ export class ModalDialogs {
       const layoutSelect = modal.querySelector('#new-cv-layout-mode') as HTMLSelectElement;
       const selectedThemeRadio = modal.querySelector('input[name="new-cv-theme"]:checked') as HTMLInputElement;
 
-      const blankTpl = TEMPLATES.find((t) => t.id === 'blank');
+      const blankTpl = TEMPLATES.find((tpl) => tpl.id === 'template-blank' || tpl.id === 'blank');
       if (!blankTpl) return;
 
       const newProj = JSON.parse(JSON.stringify(blankTpl.project));
       const newContent = JSON.parse(JSON.stringify(blankTpl.content));
 
-      newProj.name = nameInput?.value?.trim() || 'CV_Cua_Toi';
-      newContent.personal.fullName = fullnameInput?.value?.trim() || 'HỌ VÀ TÊN CỦA BẠN';
-      newContent.personal.jobTitle = jobtitleInput?.value?.trim() || 'CHỨC DANH ỨNG TUYỂN';
+      newProj.name = nameInput?.value?.trim() || t('topbar.defaultProjectName');
+      newContent.personal.fullName = fullnameInput?.value?.trim() || t('modal.blankFullNameDefault');
+      newContent.personal.jobTitle = jobtitleInput?.value?.trim() || t('modal.blankJobTitleDefault');
+      if (Array.isArray(newProj.blocks)) {
+        newProj.blocks = newProj.blocks.map((blk: any) => ({
+          ...blk,
+          title: ElementFactory.getDefaultTitle(blk.type),
+        }));
+      }
 
       const preset = (presetSelect?.value as PageSizePreset) || 'A4';
       newProj.pageDimensions = this.computePageDimensions(preset);
       newProj.layoutMode = (layoutSelect?.value as LayoutMode) || 'flow';
 
       const themeId = selectedThemeRadio?.value || 'rose-gold';
-      const themePreset = THEME_PRESETS.find((p) => p.id === themeId);
+      const themePreset = localizedThemes.find((p) => p.id === themeId);
       if (themePreset) {
         newProj.theme.id = themePreset.id;
         newProj.theme.name = themePreset.name;
@@ -351,37 +409,37 @@ export class ModalDialogs {
       <div class="modal-card modal-card-lg">
         <div class="modal-header">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <h3><i class="fa-solid fa-folder-open"></i> Mở dự án CV</h3>
+            <h3><i class="fa-solid fa-folder-open"></i> ${t('modal.openTitle')}</h3>
           </div>
           <div style="display: flex; align-items: center; gap: 8px;">
-            <button id="btn-modal-goto-new" class="btn btn-primary-sm" title="Tạo dự án CV mới">
-              <i class="fa-solid fa-file-circle-plus"></i> Tạo CV mới
+            <button id="btn-modal-goto-new" class="btn btn-primary-sm" title="${t('topbar.newCvTooltip')}">
+              <i class="fa-solid fa-file-circle-plus"></i> ${t('modal.openCreateNewBtn')}
             </button>
             <button class="btn-close-modal">&times;</button>
           </div>
         </div>
         <div class="modal-body">
           <div class="modal-section-box">
-            <h4><i class="fa-solid fa-hard-drive"></i> Các dự án đã lưu tại thư mục cạnh ứng dụng (CV_Projects)</h4>
+            <h4><i class="fa-solid fa-hard-drive"></i> ${t('modal.openSavedHeading')}</h4>
             <div id="modal-projects-list" class="saved-projects-list">
-              <div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải danh sách...</div>
+              <div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> ${t('modal.openLoading')}</div>
             </div>
           </div>
 
           <div class="modal-section-box" style="margin-top: 16px;">
-            <h4><i class="fa-solid fa-file-import"></i> Mở từ file trên máy tính (.zip hoặc .json)</h4>
+            <h4><i class="fa-solid fa-file-import"></i> ${t('modal.openFromFileHeading')}</h4>
             <div class="drop-zone-upload">
               <i class="fa-solid fa-cloud-arrow-up drop-zone-icon"></i>
-              <p>Chọn file <strong>.zip</strong> dự án hoặc file <strong>.json</strong> dữ liệu CV</p>
+              <p>${t('modal.openDropHint')}</p>
               <input type="file" id="modal-upload-file-input" accept=".zip,.json" style="display: none;" />
               <button id="btn-browse-file" class="btn btn-secondary-sm">
-                <i class="fa-solid fa-folder-plus"></i> Chọn file từ máy
+                <i class="fa-solid fa-folder-plus"></i> ${t('modal.openBrowseBtn')}
               </button>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-secondary btn-close-modal">Đóng</button>
+          <button class="btn btn-secondary btn-close-modal">${t('modal.closeBtn')}</button>
         </div>
       </div>
     `;
@@ -408,11 +466,11 @@ export class ModalDialogs {
         listEl.innerHTML = `
           <div class="empty-state-notice">
             <i class="fa-solid fa-folder-minus"></i>
-            <p>Chưa có dự án nào được lưu trong thư mục <code>CV_Projects</code>.</p>
-            <p style="font-size: 11px; color: var(--text-light); margin-top: 4px;">Hãy bắt đầu bằng cách tạo CV mới từ các mẫu chuẩn quốc tế!</p>
+            <p>${t('modal.openEmptyText')}</p>
+            <p style="font-size: 11px; color: var(--text-light); margin-top: 4px;">${t('modal.openEmptyHint')}</p>
             <div style="margin-top: 10px;">
               <button id="btn-empty-goto-new" class="btn btn-primary-sm">
-                <i class="fa-solid fa-file-circle-plus"></i> Tạo CV mới ngay
+                <i class="fa-solid fa-file-circle-plus"></i> ${t('modal.openCreateNewBtn')}
               </button>
             </div>
           </div>
@@ -431,11 +489,11 @@ export class ModalDialogs {
               <div class="saved-proj-path" title="${proj.folder_path}">${proj.folder_path}</div>
             </div>
             <div class="saved-proj-actions">
-              <button class="btn btn-secondary-sm btn-open-dir" title="Mở thư mục trong Windows Explorer">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i> Mở thư mục
+              <button class="btn btn-secondary-sm btn-open-dir" title="${t('modal.openDirTooltip')}">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> ${t('modal.openDirBtn')}
               </button>
-              <button class="btn btn-primary-sm btn-load-proj" title="Tải dự án này vào Studio">
-                <i class="fa-solid fa-folder-open"></i> Mở
+              <button class="btn btn-primary-sm btn-load-proj" title="${t('modal.openLoadTooltip')}">
+                <i class="fa-solid fa-folder-open"></i> ${t('modal.openLoadBtn')}
               </button>
             </div>
           `;
@@ -453,7 +511,7 @@ export class ModalDialogs {
         });
       }
     } catch (e) {
-      listEl.innerHTML = `<div class="empty-state-notice">Không thể đọc danh sách: ${e}</div>`;
+      listEl.innerHTML = `<div class="empty-state-notice">${t('modal.openReadError', { error: String(e) })}</div>`;
     }
 
     // File upload
@@ -475,15 +533,15 @@ export class ModalDialogs {
           const json = JSON.parse(text);
           if (json.personal || json.experiences || json.contacts) {
             stateManager.setContent(json);
-            eventBus.emit('ui:notification', { message: `Đã nhập dữ liệu CV từ ${file.name}!`, type: 'success' });
+            eventBus.emit('ui:notification', { message: t('modal.importContentToast', { name: file.name }), type: 'success' });
             this.closeModal();
           } else if (json.pageDimensions && json.blocks) {
             stateManager.setProject(json);
-            eventBus.emit('ui:notification', { message: `Đã mở thiết lập CV từ ${file.name}!`, type: 'success' });
+            eventBus.emit('ui:notification', { message: t('modal.importProjectToast', { name: file.name }), type: 'success' });
             this.closeModal();
           }
         } catch (err: any) {
-          eventBus.emit('ui:notification', { message: `Lỗi đọc file JSON: ${err.message}`, type: 'error' });
+          eventBus.emit('ui:notification', { message: t('modal.importJsonError', { error: err.message }), type: 'error' });
         }
       }
     });
@@ -499,7 +557,7 @@ export class ModalDialogs {
     modal.innerHTML = `
       <div class="modal-card modal-card-md">
         <div class="modal-header">
-          <h3><i class="fa-solid fa-user-gear"></i> Tùy chỉnh ảnh đại diện</h3>
+          <h3><i class="fa-solid fa-user-gear"></i> ${t('modal.avatarTitle')}</h3>
           <button class="btn-close-modal">&times;</button>
         </div>
         <div class="modal-body">
@@ -510,25 +568,25 @@ export class ModalDialogs {
             <div>
               <input type="file" id="avatar-file-input" accept="image/*" style="display: none;" />
               <button id="btn-browse-avatar" class="btn btn-primary-sm">
-                <i class="fa-solid fa-cloud-arrow-up"></i> Chọn ảnh mới từ máy
+                <i class="fa-solid fa-cloud-arrow-up"></i> ${t('modal.avatarBrowseBtn')}
               </button>
-              <p style="font-size: 11px; color: var(--text-light); margin-top: 6px;">Hỗ trợ JPG, PNG, WEBP. Ảnh sắc nét, chuyên nghiệp.</p>
+              <p style="font-size: 11px; color: var(--text-light); margin-top: 6px;">${t('modal.avatarFormatHint')}</p>
             </div>
           </div>
 
           <div class="form-group">
-            <label>Kiểu dáng hình ảnh:</label>
+            <label>${t('modal.avatarShapeLabel')}</label>
             <select id="modal-avatar-shape" class="pane-select">
-              <option value="circle" ${p.avatarShape === 'circle' ? 'selected' : ''}>Hình tròn thanh lịch (Circle)</option>
-              <option value="square" ${p.avatarShape === 'square' ? 'selected' : ''}>Hình vuông bo góc mềm (Rounded Square)</option>
-              <option value="diamond" ${p.avatarShape === 'diamond' ? 'selected' : ''}>Hình kim cương (Diamond)</option>
-              <option value="hexagon" ${p.avatarShape === 'hexagon' ? 'selected' : ''}>Hình lục giác hiện đại (Hexagon)</option>
+              <option value="circle" ${p.avatarShape === 'circle' ? 'selected' : ''}>${t('modal.avatarShapeCircle')}</option>
+              <option value="square" ${p.avatarShape === 'square' ? 'selected' : ''}>${t('modal.avatarShapeRounded')}</option>
+              <option value="diamond" ${p.avatarShape === 'diamond' ? 'selected' : ''}>${t('modal.avatarShapeDiamond')}</option>
+              <option value="hexagon" ${p.avatarShape === 'hexagon' ? 'selected' : ''}>${t('modal.avatarShapeHexagon')}</option>
             </select>
           </div>
 
           <div class="pane-slider-group" style="margin-top: 12px;">
             <div class="slider-header">
-              <span>Kích thước ảnh</span>
+              <span>${t('modal.avatarSizeLabel')}</span>
               <span id="modal-val-avatar-size">${p.avatarSize || 90}px</span>
             </div>
             <input type="range" id="modal-slider-avatar-size" min="50" max="180" value="${p.avatarSize || 90}" class="pane-slider" />
@@ -536,7 +594,7 @@ export class ModalDialogs {
 
           <div class="pane-slider-group" style="margin-top: 12px;">
             <div class="slider-header">
-              <span>Căn chỉnh ngang (X)</span>
+              <span>${t('modal.avatarPosXLabel')}</span>
               <span id="modal-val-avatar-pos-x">${p.avatarPosX || 50}%</span>
             </div>
             <input type="range" id="modal-slider-avatar-pos-x" min="0" max="100" value="${p.avatarPosX || 50}" class="pane-slider" />
@@ -544,7 +602,7 @@ export class ModalDialogs {
 
           <div class="pane-slider-group" style="margin-top: 12px;">
             <div class="slider-header">
-              <span>Căn chỉnh dọc (Y)</span>
+              <span>${t('modal.avatarPosYLabel')}</span>
               <span id="modal-val-avatar-pos-y">${p.avatarPosY || 50}%</span>
             </div>
             <input type="range" id="modal-slider-avatar-pos-y" min="0" max="100" value="${p.avatarPosY || 50}" class="pane-slider" />
@@ -552,15 +610,15 @@ export class ModalDialogs {
 
           <div style="display: flex; gap: 20px; margin-top: 14px;">
             <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px;">
-              <input type="checkbox" id="modal-avatar-border" ${p.avatarBorder ? 'checked' : ''} /> Viền nổi bật
+              <input type="checkbox" id="modal-avatar-border" ${p.avatarBorder ? 'checked' : ''} /> ${t('modal.avatarBorderCheck')}
             </label>
             <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px;">
-              <input type="checkbox" id="modal-avatar-shadow" ${p.avatarShadow ? 'checked' : ''} /> Đổ bóng nhẹ
+              <input type="checkbox" id="modal-avatar-shadow" ${p.avatarShadow ? 'checked' : ''} /> ${t('modal.avatarShadowCheck')}
             </label>
           </div>
         </div>
         <div class="modal-footer">
-          <button id="btn-save-avatar" class="btn btn-primary btn-full">Áp dụng thiết lập</button>
+          <button id="btn-save-avatar" class="btn btn-primary btn-full">${t('modal.avatarApplyBtn')}</button>
         </div>
       </div>
     `;
@@ -625,7 +683,7 @@ export class ModalDialogs {
       p.avatarShadow = (modal.querySelector('#modal-avatar-shadow') as HTMLInputElement).checked;
 
       stateManager.setContent(content);
-      eventBus.emit('ui:notification', { message: 'Đã cập nhật ảnh đại diện thành công!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('modal.avatarUpdatedToast'), type: 'success' });
       this.closeModal();
     });
 

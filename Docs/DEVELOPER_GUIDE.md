@@ -1,7 +1,7 @@
 # Hướng Dẫn Kỹ Thuật Dành Cho Lập Trình Viên (Developer Guide)
-**EXP MyCV Studio v1.7.1 - Professional CV Creator**
+**EXP MyCV Studio v1.8 - Professional CV Creator**
 
-Tài liệu này cung cấp toàn bộ thông tin kỹ thuật cần thiết để các lập trình viên sau có thể hiểu rõ, bảo trì, mở rộng và phát triển thêm các tính năng mới cho dự án **EXP MyCV Studio v1.7.1**.
+Tài liệu này cung cấp toàn bộ thông tin kỹ thuật cần thiết để các lập trình viên sau có thể hiểu rõ, bảo trì, mở rộng và phát triển thêm các tính năng mới cho dự án **EXP MyCV Studio v1.8**.
 
 ---
 

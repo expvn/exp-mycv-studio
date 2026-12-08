@@ -2,6 +2,7 @@ import { ISubsystem } from '../../types/system';
 import { CVTheme } from '../../types/canvas';
 import { stateManager } from '../core/StateManager';
 import { eventBus } from '../core/EventBus';
+import { t } from '../i18n/I18nManager';
 
 export interface ThemePreset {
   id: string;
@@ -365,15 +366,39 @@ export const THEME_PRESETS: ThemePreset[] = [
 ];
 
 export const FONT_OPTIONS: FontOption[] = [
-  { id: "'Be Vietnam Pro', sans-serif", name: 'Be Vietnam Pro (Hiện đại, chuẩn tiếng Việt)', category: 'sans-serif' },
-  { id: "'Inter', sans-serif", name: 'Inter (Tối giản, chuyên nghiệp)', category: 'sans-serif' },
-  { id: "'Montserrat', sans-serif", name: 'Montserrat (Cứng cáp, hình học)', category: 'sans-serif' },
-  { id: "'Outfit', sans-serif", name: 'Outfit (Bo tròn, thân thiện)', category: 'sans-serif' },
-  { id: "'Playfair Display', serif", name: 'Playfair Display (Có chân quý phái)', category: 'serif' },
-  { id: "'Cormorant Garamond', serif", name: 'Cormorant Garamond (Có chân sang trọng)', category: 'serif' },
-  { id: "'Lora', serif", name: 'Lora (Có chân trang nhã, dễ đọc)', category: 'serif' },
-  { id: "'Merriweather', serif", name: 'Merriweather (Có chân đĩnh đạc)', category: 'serif' },
+  { id: "'Be Vietnam Pro', sans-serif", name: 'Be Vietnam Pro (Modern geometric sans)', category: 'sans-serif' },
+  { id: "'Inter', sans-serif", name: 'Inter (Minimal, clean & professional)', category: 'sans-serif' },
+  { id: "'Montserrat', sans-serif", name: 'Montserrat (Bold geometric display)', category: 'sans-serif' },
+  { id: "'Outfit', sans-serif", name: 'Outfit (Friendly rounded geometric)', category: 'sans-serif' },
+  { id: "'Playfair Display', serif", name: 'Playfair Display (Classic editorial serif)', category: 'serif' },
+  { id: "'Cormorant Garamond', serif", name: 'Cormorant Garamond (Luxury high-contrast serif)', category: 'serif' },
+  { id: "'Lora', serif", name: 'Lora (Balanced contemporary serif)', category: 'serif' },
+  { id: "'Merriweather', serif", name: 'Merriweather (Authoritative readable serif)', category: 'serif' },
 ];
+
+export function getLocalizedThemePresets(): ThemePreset[] {
+  return THEME_PRESETS.map((p) => ({
+    ...p,
+    desc: t(`theme.${p.id}.desc`),
+  }));
+}
+
+export function getLocalizedFontOptions(): FontOption[] {
+  const keyMap: Record<string, string> = {
+    "'Be Vietnam Pro', sans-serif": 'font.beVietnamPro',
+    "'Inter', sans-serif": 'font.inter',
+    "'Montserrat', sans-serif": 'font.montserrat',
+    "'Outfit', sans-serif": 'font.outfit',
+    "'Playfair Display', serif": 'font.playfairDisplay',
+    "'Cormorant Garamond', serif": 'font.cormorantGaramond',
+    "'Lora', serif": 'font.lora',
+    "'Merriweather', serif": 'font.merriweather',
+  };
+  return FONT_OPTIONS.map((f) => ({
+    ...f,
+    name: keyMap[f.id] ? t(keyMap[f.id]) : f.name,
+  }));
+}
 
 export class ThemeManager implements ISubsystem {
   readonly id = 'theme-system';
@@ -462,7 +487,7 @@ export class ThemeManager implements ISubsystem {
     stateManager.setTheme(theme);
     this.applyTheme(theme);
     const fontName = font.split(',')[0].replace(/['"]/g, '');
-    eventBus.emit('ui:notification', { message: `Đã đổi font tiêu đề sang: ${fontName}`, type: 'success' });
+    eventBus.emit('ui:notification', { message: t('fmt.headingFontGlobal', { font: fontName }), type: 'success' });
   }
 
   public setFontBody(font: string): void {
@@ -471,7 +496,7 @@ export class ThemeManager implements ISubsystem {
     stateManager.setTheme(theme);
     this.applyTheme(theme);
     const fontName = font.split(',')[0].replace(/['"]/g, '');
-    eventBus.emit('ui:notification', { message: `Đã đổi font nội dung sang: ${fontName}`, type: 'success' });
+    eventBus.emit('ui:notification', { message: t('fmt.bodyFontGlobal', { font: fontName }), type: 'success' });
   }
 
   public setBaseFontSize(size: number): void {
@@ -479,7 +504,7 @@ export class ThemeManager implements ISubsystem {
     theme.baseFontSize = size;
     stateManager.setTheme(theme);
     this.applyTheme(theme);
-    eventBus.emit('ui:notification', { message: `Đã đổi cỡ chữ tài liệu sang: ${size}px`, type: 'info' });
+    eventBus.emit('ui:notification', { message: t('fmt.fontSizeGlobal', { size }), type: 'info' });
   }
 
   // --- Granular Color Setters ---
@@ -567,7 +592,7 @@ export class ThemeManager implements ISubsystem {
     stateManager.setTheme(newTheme);
     this.applyTheme(newTheme);
     eventBus.emit('ui:notification', {
-      message: `Đã áp dụng bảng màu Preset: "${preset.name}"`,
+      message: t('fmt.presetApplied', { name: preset.name }),
       type: 'success',
     });
   }

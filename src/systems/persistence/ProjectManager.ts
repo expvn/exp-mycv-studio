@@ -1,6 +1,7 @@
 import { ISubsystem } from '../../types/system';
 import { stateManager } from '../core/StateManager';
 import { eventBus } from '../core/EventBus';
+import { t } from '../i18n/I18nManager';
 import JSZip from 'jszip';
 
 interface AssetData {
@@ -80,7 +81,7 @@ export class ProjectManager implements ISubsystem {
 
         eventBus.emit('state:project-saved', { name: projectName, folderPath: res.folder_path });
         eventBus.emit('ui:notification', {
-          message: `Đã lưu dự án vào thư mục: ${res.folder_path}`,
+          message: t('persist.savedNative', { path: res.folder_path }),
           type: 'success',
         });
 
@@ -92,7 +93,7 @@ export class ProjectManager implements ISubsystem {
       } catch (err: any) {
         console.error('Tauri save_cv_project failed:', err);
         eventBus.emit('ui:notification', {
-          message: `Lỗi lưu dự án native: ${err}`,
+          message: t('persist.saveNativeError', { error: String(err) }),
           type: 'error',
         });
         throw err;
@@ -106,7 +107,7 @@ export class ProjectManager implements ISubsystem {
         rootFolder.file('content.json', contentJson);
         rootFolder.file(
           'README.txt',
-          `Dự án CV: ${projectName}\nĐược xuất từ MyCV Studio v1.0.\nBạn có thể mở lại dự án này trong ứng dụng bất kỳ lúc nào.\n`
+          t('persist.zipReadme', { name: projectName })
         );
 
         if (assets.length > 0) {
@@ -128,14 +129,14 @@ export class ProjectManager implements ISubsystem {
         URL.revokeObjectURL(url);
 
         eventBus.emit('ui:notification', {
-          message: `Đã tải gói dự án ${projectName}.zip về máy!`,
+          message: t('persist.zipDownloaded', { name: projectName }),
           type: 'success',
         });
 
         return {
           success: true,
           path: `${projectName}.zip`,
-          message: 'Đã tải gói dự án ZIP',
+          message: t('persist.zipDownloaded', { name: projectName }),
         };
       } catch (err: any) {
         console.error('Web zip export error:', err);
@@ -183,14 +184,14 @@ export class ProjectManager implements ISubsystem {
 
         stateManager.loadProjectAndContent(project, content);
         eventBus.emit('ui:notification', {
-          message: `Đã mở dự án "${project.name}" thành công!`,
+          message: t('persist.openedNative', { name: project.name }),
           type: 'success',
         });
         return true;
       } catch (err: any) {
         console.error('Failed to load project from path:', err);
         eventBus.emit('ui:notification', {
-          message: `Không thể mở dự án: ${err}`,
+          message: t('persist.openNativeError', { error: String(err) }),
           type: 'error',
         });
         return false;
@@ -232,7 +233,7 @@ export class ProjectManager implements ISubsystem {
       }
 
       if (!projectJsonStr) {
-        throw new Error('File ZIP không chứa project.json hợp lệ');
+        throw new Error(t('persist.zipInvalid'));
       }
 
       const project = JSON.parse(projectJsonStr);
@@ -240,14 +241,14 @@ export class ProjectManager implements ISubsystem {
 
       stateManager.loadProjectAndContent(project, content);
       eventBus.emit('ui:notification', {
-        message: `Đã mở dự án từ file ${file.name} thành công!`,
+        message: t('persist.openedZip', { name: file.name }),
         type: 'success',
       });
       return true;
     } catch (err: any) {
       console.error('Error opening zip project:', err);
       eventBus.emit('ui:notification', {
-        message: `Lỗi đọc file: ${err.message}`,
+        message: t('persist.openFileError', { error: err.message }),
         type: 'error',
       });
       return false;

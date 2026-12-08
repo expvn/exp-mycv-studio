@@ -1,9 +1,9 @@
 # Tài liệu Kiến trúc: System of Systems & Design Patterns
-**EXP MyCV Studio v1.7.1 - Professional CV Creator**
+**EXP MyCV Studio v1.8 - Professional CV Creator**
 
 ## 1. Giới thiệu Kiến trúc "System of Systems" (SoS)
 
-Dự án **EXP MyCV Studio v1.7.1** được thiết kế theo mô hình **Hệ thống của các Hệ thống (System of Systems - SoS)**. Thay vì gom toàn bộ logic vào một khối monolithic lớn hoặc các file script dài hàng nghìn dòng gây khó khăn cho việc bảo trì, ứng dụng được chia thành nhiều **Phân hệ độc lập (Autonomous Subsystems)**. Mỗi phân hệ đảm nhận một trách nhiệm riêng biệt, có vòng đời rõ ràng (`init`, `destroy`), giao tiếp với nhau thông qua cơ chế hướng sự kiện (Event-Driven) và tuân thủ các nguyên lý thiết kế **SOLID**.
+Dự án **EXP MyCV Studio v1.8** được thiết kế theo mô hình **Hệ thống của các Hệ thống (System of Systems - SoS)**. Thay vì gom toàn bộ logic vào một khối monolithic lớn hoặc các file script dài hàng nghìn dòng gây khó khăn cho việc bảo trì, ứng dụng được chia thành nhiều **Phân hệ độc lập (Autonomous Subsystems)**. Mỗi phân hệ đảm nhận một trách nhiệm riêng biệt, có vòng đời rõ ràng (`init`, `destroy`), giao tiếp với nhau thông qua cơ chế hướng sự kiện (Event-Driven) và tuân thủ các nguyên lý thiết kế **SOLID**.
 
 ```mermaid
 flowchart TD

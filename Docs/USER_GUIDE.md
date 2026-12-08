@@ -1,7 +1,7 @@
-# Hướng Dẫn Sử Dụng Chi Tiết: EXP MyCV Studio v1.7.1
+# Hướng Dẫn Sử Dụng Chi Tiết: EXP MyCV Studio v1.8
 **Tagline: Professional CV Creator**
 
-Chào mừng bạn đến với **EXP MyCV Studio v1.7.1** — Ứng dụng máy tính chuyên nghiệp hàng đầu phục vụ thiết kế, soạn thảo và xuất bản CV chuẩn mực quốc tế!
+Chào mừng bạn đến với **EXP MyCV Studio v1.8** — Ứng dụng máy tính chuyên nghiệp hàng đầu phục vụ thiết kế, soạn thảo và xuất bản CV chuẩn mực quốc tế (mặc định Tiếng Anh, hỗ trợ 8 ngôn ngữ chuyển đổi tức thì)!
 
 ---
 
@@ -11,7 +11,7 @@ EXP MyCV Studio tự động khởi động ở **chế độ toàn màn hình (
 
 ```
 +-----------------------------------------------------------------------------------------------+
-| [Logo EXP MyCV v1.7.1] [Tên Dự Án] | [Bố Cục Cột/Tự Do] [Khổ A4] [Zoom] | [Tạo CV] [Mở] [Lưu] [Xuất PDF]|
+| [Logo EXP MyCV v1.8] [Tên Dự Án] | [Cột/Tự Do] [Khổ A4] [Zoom] | [🌐 Ngôn ngữ] [Tạo CV] [Mở] [Lưu] [PDF]|
 +-----------------------------------------------------------------------------------------------+
 | [Thanh Ribbon]: Phạm vi | Font Tiêu đề | Font Nội dung | Cỡ | B I U S | Màu | Căn lề | Căn Figma|
 +-------------------+-------------------------------------------------------+-------------------+

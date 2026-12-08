@@ -3,6 +3,7 @@ import { historyManager } from '../history/HistoryManager';
 import { UpdateBlockStyleCommand } from '../history/Commands';
 import { themeManager } from '../theme/ThemeManager';
 import { eventBus } from '../core/EventBus';
+import { t } from '../i18n/I18nManager';
 
 export type FormattingScope = 'auto' | 'block' | 'global';
 
@@ -58,14 +59,14 @@ export class FormattingManager {
     const selectedBlock = stateManager.getSelectedBlock();
 
     if (scope === 'block' && selectedBlock) {
+      const fontName = font.split(',')[0].replace(/['"]/g, '');
       const cmd = new UpdateBlockStyleCommand(
         selectedBlock.id,
         { fontFamily: font },
-        `Đổi font tiêu đề khối: ${font}`
+        t('fmt.blockHeadingFont', { font: fontName })
       );
       historyManager.execute(cmd, true);
-      const fontName = font.split(',')[0].replace(/['"]/g, '');
-      eventBus.emit('ui:notification', { message: `Đã đổi font tiêu đề khối sang: ${fontName}`, type: 'success' });
+      eventBus.emit('ui:notification', { message: t('fmt.blockHeadingFont', { font: fontName }), type: 'success' });
       return;
     }
 
@@ -82,14 +83,14 @@ export class FormattingManager {
     }
 
     if ((scope === 'block' || scope === 'auto') && selectedBlock) {
+      const fontName = font.split(',')[0].replace(/['"]/g, '');
       const cmd = new UpdateBlockStyleCommand(
         selectedBlock.id,
         { fontFamily: font },
-        `Đổi font nội dung khối: ${font}`
+        t('fmt.blockBodyFont', { font: fontName })
       );
       historyManager.execute(cmd, true);
-      const fontName = font.split(',')[0].replace(/['"]/g, '');
-      eventBus.emit('ui:notification', { message: `Đã đổi font nội dung khối sang: ${fontName}`, type: 'success' });
+      eventBus.emit('ui:notification', { message: t('fmt.blockBodyFont', { font: fontName }), type: 'success' });
       return;
     }
 
@@ -111,10 +112,10 @@ export class FormattingManager {
       const cmd = new UpdateBlockStyleCommand(
         selectedBlock.id,
         { fontSize: size },
-        `Đổi cỡ chữ khối: ${size}px`
+        t('fmt.blockFontSize', { size })
       );
       historyManager.execute(cmd, true);
-      eventBus.emit('ui:notification', { message: `Đã đổi cỡ chữ khối sang: ${size}px`, type: 'info' });
+      eventBus.emit('ui:notification', { message: t('fmt.blockFontSize', { size }), type: 'info' });
       return;
     }
 
@@ -136,7 +137,7 @@ export class FormattingManager {
       const cmd = new UpdateBlockStyleCommand(
         selectedBlock.id,
         { letterSpacing: isBold ? 0 : 1 },
-        'Bật/tắt in đậm khối'
+        t('fmt.toggleBold')
       );
       historyManager.execute(cmd, true);
     }
@@ -153,7 +154,7 @@ export class FormattingManager {
       const cmd = new UpdateBlockStyleCommand(
         selectedBlock.id,
         { opacity: selectedBlock.style?.opacity === 0.99 ? 1 : 0.99 },
-        'Bật/tắt in nghiêng khối'
+        t('fmt.toggleItalic')
       );
       historyManager.execute(cmd, true);
     }
@@ -184,10 +185,10 @@ export class FormattingManager {
       const cmd = new UpdateBlockStyleCommand(
         selectedBlock.id,
         { color },
-        'Đổi màu chữ khối'
+        t('fmt.blockTextColor')
       );
       historyManager.execute(cmd, true);
-      eventBus.emit('ui:notification', { message: 'Đã đổi màu chữ cho khối đang chọn', type: 'info' });
+      eventBus.emit('ui:notification', { message: t('fmt.blockTextColor'), type: 'info' });
       return;
     }
 
@@ -196,7 +197,7 @@ export class FormattingManager {
     theme.textColor = color;
     stateManager.setTheme(theme);
     themeManager.applyTheme(theme);
-    eventBus.emit('ui:notification', { message: 'Đã đổi màu chữ cho toàn tài liệu', type: 'info' });
+    eventBus.emit('ui:notification', { message: t('fmt.docTextColor'), type: 'info' });
   }
 
   public static setBackgroundColor(color: string, scope: FormattingScope = this.activeScope): void {
@@ -214,10 +215,10 @@ export class FormattingManager {
           padding: selectedBlock.style?.padding || 10,
           borderRadius: selectedBlock.style?.borderRadius || 6,
         },
-        'Đổi màu nền khối'
+        t('fmt.blockBgColor')
       );
       historyManager.execute(cmd, true);
-      eventBus.emit('ui:notification', { message: 'Đã đổi màu nền cho khối đang chọn', type: 'info' });
+      eventBus.emit('ui:notification', { message: t('fmt.blockBgColor'), type: 'info' });
       return;
     }
 
@@ -226,7 +227,7 @@ export class FormattingManager {
     theme.bgColor = color;
     stateManager.setTheme(theme);
     themeManager.applyTheme(theme);
-    eventBus.emit('ui:notification', { message: 'Đã đổi màu nền tài liệu', type: 'info' });
+    eventBus.emit('ui:notification', { message: t('fmt.docBgColor'), type: 'info' });
   }
 
   // --- 5. Text Alignment ---
@@ -248,7 +249,7 @@ export class FormattingManager {
       const cmd = new UpdateBlockStyleCommand(
         selectedBlock.id,
         { textAlign: align },
-        `Căn lề khối: ${align}`
+        t('fmt.alignBlock', { align })
       );
       historyManager.execute(cmd, true);
     }
@@ -273,7 +274,7 @@ export class FormattingManager {
       const cmd = new UpdateBlockStyleCommand(
         selectedBlock.id,
         { lineHeight: height },
-        'Thay đổi giãn dòng khối'
+        t('fmt.changeLineHeight')
       );
       historyManager.execute(cmd, true);
       return;

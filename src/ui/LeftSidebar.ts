@@ -1,10 +1,11 @@
-import { LAYOUT_PRESETS } from '../systems/layout/LayoutEngine';
-import { THEME_PRESETS, FONT_OPTIONS } from '../systems/theme/ThemeManager';
+import { getLocalizedLayoutPresets } from '../systems/layout/LayoutEngine';
+import { getLocalizedThemePresets, getLocalizedFontOptions } from '../systems/theme/ThemeManager';
 import { themeManager } from '../systems/theme/ThemeManager';
 import { layoutEngine } from '../systems/layout/LayoutEngine';
 import { stateManager } from '../systems/core/StateManager';
 import { eventBus } from '../systems/core/EventBus';
 import { ElementFactory } from '../systems/elements/ElementFactory';
+import { t } from '../systems/i18n/I18nManager';
 import { BlockType } from '../types/canvas';
 
 export class LeftSidebar {
@@ -27,8 +28,7 @@ export class LeftSidebar {
     this.element.style.width = `${this.currentWidth}px`;
 
     this.render();
-    this.setupListeners();
-    this.setupResizer();
+    this.setupEventBusSubscriptions();
   }
 
   public getElement(): HTMLElement {
@@ -57,27 +57,31 @@ export class LeftSidebar {
   }
 
   private render(): void {
+    const layoutPresets = getLocalizedLayoutPresets();
+    const themePresets = getLocalizedThemePresets();
+    const fontOptions = getLocalizedFontOptions();
+
     this.element.innerHTML = `
       <div class="sidebar-top-bar">
         <div class="sidebar-tab-nav">
-          <button class="sidebar-tab-btn ${this.activeTab === 'elements' ? 'active' : ''}" data-tab="elements" title="Thêm mục / khối mới">
+          <button class="sidebar-tab-btn ${this.activeTab === 'elements' ? 'active' : ''}" data-tab="elements" title="${t('sidebar.tabElementsTooltip')}">
             <i class="fa-solid fa-plus"></i>
-            <span>Thêm khối</span>
+            <span>${t('sidebar.tabElements')}</span>
           </button>
-          <button class="sidebar-tab-btn ${this.activeTab === 'layouts' ? 'active' : ''}" data-tab="layouts" title="Bố cục trang CV">
+          <button class="sidebar-tab-btn ${this.activeTab === 'layouts' ? 'active' : ''}" data-tab="layouts" title="${t('sidebar.tabLayoutsTooltip')}">
             <i class="fa-solid fa-table-columns"></i>
-            <span>Bố cục</span>
+            <span>${t('sidebar.tabLayouts')}</span>
           </button>
-          <button class="sidebar-tab-btn ${this.activeTab === 'themes' ? 'active' : ''}" data-tab="themes" title="Màu sắc & Kiểu chữ">
+          <button class="sidebar-tab-btn ${this.activeTab === 'themes' ? 'active' : ''}" data-tab="themes" title="${t('sidebar.tabThemesTooltip')}">
             <i class="fa-solid fa-palette"></i>
-            <span>Màu & Font</span>
+            <span>${t('sidebar.tabThemes')}</span>
           </button>
-          <button class="sidebar-tab-btn ${this.activeTab === 'sections' ? 'active' : ''}" data-tab="sections" title="Quản lý thứ tự các mục">
+          <button class="sidebar-tab-btn ${this.activeTab === 'sections' ? 'active' : ''}" data-tab="sections" title="${t('sidebar.tabSectionsTooltip')}">
             <i class="fa-solid fa-list-check"></i>
-            <span>Quản lý</span>
+            <span>${t('sidebar.tabSections')}</span>
           </button>
         </div>
-        <button id="btn-collapse-sidebar" class="sidebar-collapse-btn" title="Thu gọn panel trái (Ẩn về bên trái)">
+        <button id="btn-collapse-sidebar" class="sidebar-collapse-btn" title="${t('sidebar.collapseTooltip')}">
           <i class="fa-solid fa-chevron-left"></i>
         </button>
       </div>
@@ -85,102 +89,102 @@ export class LeftSidebar {
       <div class="sidebar-tab-content">
         <!-- Tab 1: Elements -->
         <div id="tab-elements" class="tab-pane ${this.activeTab === 'elements' ? 'active' : ''}">
-          <h4 class="pane-title"><i class="fa-solid fa-cube"></i> Thêm khối vào CV</h4>
-          <p class="pane-desc">Nhấp để thêm các khối nội dung vào trang thiết kế:</p>
+          <h4 class="pane-title"><i class="fa-solid fa-cube"></i> ${t('sidebar.elementsTitle')}</h4>
+          <p class="pane-desc">${t('sidebar.elementsDesc')}</p>
           <div class="element-insert-grid">
             <button class="btn-insert-block" data-type="summary">
               <i class="fa-solid fa-quote-left"></i>
-              <span>Mục tiêu / Tóm tắt</span>
+              <span>${t('blockBtn.summary')}</span>
             </button>
             <button class="btn-insert-block" data-type="experience">
               <i class="fa-solid fa-briefcase"></i>
-              <span>Kinh nghiệm</span>
+              <span>${t('blockBtn.experience')}</span>
             </button>
             <button class="btn-insert-block" data-type="education">
               <i class="fa-solid fa-graduation-cap"></i>
-              <span>Học vấn</span>
+              <span>${t('blockBtn.education')}</span>
             </button>
             <button class="btn-insert-block" data-type="skills">
               <i class="fa-solid fa-microscope"></i>
-              <span>Kỹ năng</span>
+              <span>${t('blockBtn.skills')}</span>
             </button>
             <button class="btn-insert-block" data-type="contact">
               <i class="fa-solid fa-address-book"></i>
-              <span>Liên hệ</span>
+              <span>${t('blockBtn.contact')}</span>
             </button>
             <button class="btn-insert-block" data-type="projects">
               <i class="fa-solid fa-folder-open"></i>
-              <span>Dự án</span>
+              <span>${t('blockBtn.projects')}</span>
             </button>
             <button class="btn-insert-block" data-type="certifications">
               <i class="fa-solid fa-certificate"></i>
-              <span>Chứng chỉ</span>
+              <span>${t('blockBtn.certifications')}</span>
             </button>
             <button class="btn-insert-block" data-type="languages">
               <i class="fa-solid fa-language"></i>
-              <span>Ngoại ngữ</span>
+              <span>${t('blockBtn.languages')}</span>
             </button>
             <button class="btn-insert-block" data-type="awards">
               <i class="fa-solid fa-award"></i>
-              <span>Thành tích</span>
+              <span>${t('blockBtn.awards')}</span>
             </button>
             <button class="btn-insert-block" data-type="publications">
               <i class="fa-solid fa-book-bookmark"></i>
-              <span>Nghiên cứu / Bài báo</span>
+              <span>${t('blockBtn.publications')}</span>
             </button>
             <button class="btn-insert-block" data-type="references">
               <i class="fa-solid fa-user-check"></i>
-              <span>Người tham chiếu</span>
+              <span>${t('blockBtn.references')}</span>
             </button>
             <button class="btn-insert-block" data-type="interests">
               <i class="fa-solid fa-heart"></i>
-              <span>Sở thích</span>
+              <span>${t('blockBtn.interests')}</span>
             </button>
             <button class="btn-insert-block" data-type="volunteering">
               <i class="fa-solid fa-hand-holding-heart"></i>
-              <span>Hoạt động xã hội</span>
+              <span>${t('blockBtn.volunteering')}</span>
             </button>
             <button class="btn-insert-block" data-type="list">
               <i class="fa-solid fa-list-ul"></i>
-              <span>Danh sách gạch đầu dòng</span>
+              <span>${t('blockBtn.list')}</span>
             </button>
             <button class="btn-insert-block" data-type="checklist">
               <i class="fa-solid fa-list-check"></i>
-              <span>Danh sách Checkbox</span>
+              <span>${t('blockBtn.checklist')}</span>
             </button>
             <button class="btn-insert-block" data-type="numbered-list">
               <i class="fa-solid fa-list-ol"></i>
-              <span>Danh sách số thứ tự</span>
+              <span>${t('blockBtn.numberedList')}</span>
             </button>
             <button class="btn-insert-block" data-type="hierarchy">
               <i class="fa-solid fa-sitemap"></i>
-              <span>Sơ đồ phân cấp / Thứ bậc</span>
+              <span>${t('blockBtn.hierarchy')}</span>
             </button>
             <button class="btn-insert-block" data-type="table">
               <i class="fa-solid fa-table-cells"></i>
-              <span>Bảng dữ liệu / Grid</span>
+              <span>${t('blockBtn.table')}</span>
             </button>
             <button class="btn-insert-block" data-type="quote">
               <i class="fa-solid fa-quote-right"></i>
-              <span>Trích dẫn & Nhận xét</span>
+              <span>${t('blockBtn.quote')}</span>
             </button>
             <button class="btn-insert-block" data-type="text">
               <i class="fa-solid fa-paragraph"></i>
-              <span>Văn bản tự do (Markdown)</span>
+              <span>${t('blockBtn.text')}</span>
             </button>
             <button class="btn-insert-block" data-type="shape">
               <i class="fa-solid fa-minus"></i>
-              <span>Đường phân cách</span>
+              <span>${t('blockBtn.shape')}</span>
             </button>
           </div>
         </div>
 
         <!-- Tab 2: Layouts -->
         <div id="tab-layouts" class="tab-pane ${this.activeTab === 'layouts' ? 'active' : ''}">
-          <h4 class="pane-title"><i class="fa-solid fa-table-columns"></i> Bố cục trang</h4>
-          <p class="pane-desc">Chọn phong cách bố cục cho trang CV:</p>
+          <h4 class="pane-title"><i class="fa-solid fa-table-columns"></i> ${t('sidebar.layoutsTitle')}</h4>
+          <p class="pane-desc">${t('sidebar.layoutsDesc')}</p>
           <div class="layout-preset-list">
-            ${LAYOUT_PRESETS.map(
+            ${layoutPresets.map(
               (lp) => `
               <div class="layout-card ${stateManager.getProject().flowPreset === lp.id ? 'active' : ''}" data-preset="${lp.id}">
                 <div class="layout-card-icon"><i class="fa-solid ${lp.icon}"></i></div>
@@ -194,16 +198,16 @@ export class LeftSidebar {
           </div>
           <div style="margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--border-color);">
             <button id="btn-sidebar-create-new-cv" class="btn btn-secondary-sm" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;">
-              <i class="fa-solid fa-file-circle-plus" style="color: var(--primary-accent);"></i> Tạo CV mới từ Mẫu
+              <i class="fa-solid fa-file-circle-plus" style="color: var(--primary-accent);"></i> ${t('sidebar.btnCreateNewCv')}
             </button>
           </div>
         </div>
 
         <!-- Tab 3: Themes & Fonts -->
         <div id="tab-themes" class="tab-pane ${this.activeTab === 'themes' ? 'active' : ''}">
-          <h4 class="pane-title"><i class="fa-solid fa-palette"></i> Màu sắc giao diện</h4>
+          <h4 class="pane-title"><i class="fa-solid fa-palette"></i> ${t('sidebar.themesTitle')}</h4>
           <div class="theme-palette-grid">
-            ${THEME_PRESETS.map(
+            ${themePresets.map(
               (tp) => `
               <div class="theme-dot-item ${stateManager.getProject().theme.id === tp.id ? 'active' : ''}" data-theme="${tp.id}" title="${tp.name}: ${tp.desc}">
                 <div class="theme-dot" style="background: ${tp.primary};"></div>
@@ -214,7 +218,7 @@ export class LeftSidebar {
           </div>
 
           <div class="custom-color-row">
-            <label for="input-custom-hex">Tự chọn mã màu:</label>
+            <label for="input-custom-hex">${t('sidebar.customColorLabel')}</label>
             <div style="display: flex; align-items: center; gap: 8px;">
               <input type="color" id="input-custom-color" value="${stateManager.getProject().theme.primaryColor}" />
               <input type="text" id="input-custom-hex" class="hex-text-input" value="${stateManager.getProject().theme.primaryColor}" />
@@ -223,17 +227,17 @@ export class LeftSidebar {
 
           <div class="divider-line"></div>
 
-          <h4 class="pane-title"><i class="fa-solid fa-font"></i> Font chữ tiêu đề</h4>
+          <h4 class="pane-title"><i class="fa-solid fa-font"></i> ${t('sidebar.fontHeadingsTitle')}</h4>
           <select id="select-font-headings" class="pane-select">
-            ${FONT_OPTIONS.map(
+            ${fontOptions.map(
               (f) =>
                 `<option value="${f.id}" ${stateManager.getProject().theme.fontHeadings.includes(f.name.split(' ')[0]) ? 'selected' : ''}>${f.name}</option>`
             ).join('')}
           </select>
 
-          <h4 class="pane-title" style="margin-top: 12px;"><i class="fa-solid fa-font"></i> Font chữ nội dung</h4>
+          <h4 class="pane-title" style="margin-top: 12px;"><i class="fa-solid fa-font"></i> ${t('sidebar.fontBodyTitle')}</h4>
           <select id="select-font-body" class="pane-select">
-            ${FONT_OPTIONS.map(
+            ${fontOptions.map(
               (f) =>
                 `<option value="${f.id}" ${stateManager.getProject().theme.fontBody.includes(f.name.split(' ')[0]) ? 'selected' : ''}>${f.name}</option>`
             ).join('')}
@@ -241,10 +245,10 @@ export class LeftSidebar {
 
           <div class="divider-line"></div>
 
-          <h4 class="pane-title"><i class="fa-solid fa-arrows-up-down"></i> Giãn cách mục</h4>
+          <h4 class="pane-title"><i class="fa-solid fa-arrows-up-down"></i> ${t('sidebar.spacingTitle')}</h4>
           <div class="pane-slider-group">
             <div class="slider-header">
-              <span>Giãn cách mục con</span>
+              <span>${t('sidebar.spacingItem')}</span>
               <span id="val-item-spacing">${stateManager.getProject().theme.spacingItemMargin}px</span>
             </div>
             <input type="range" id="slider-item-spacing" min="4" max="28" value="${stateManager.getProject().theme.spacingItemMargin}" class="pane-slider" />
@@ -252,7 +256,7 @@ export class LeftSidebar {
 
           <div class="pane-slider-group">
             <div class="slider-header">
-              <span>Giãn cách khối mục</span>
+              <span>${t('sidebar.spacingSection')}</span>
               <span id="val-section-spacing">${stateManager.getProject().theme.spacingSectionMargin}px</span>
             </div>
             <input type="range" id="slider-section-spacing" min="6" max="32" value="${stateManager.getProject().theme.spacingSectionMargin}" class="pane-slider" />
@@ -261,8 +265,8 @@ export class LeftSidebar {
 
         <!-- Tab 4: Section Management -->
         <div id="tab-sections" class="tab-pane ${this.activeTab === 'sections' ? 'active' : ''}">
-          <h4 class="pane-title"><i class="fa-solid fa-list-check"></i> Sắp xếp thứ tự các mục</h4>
-          <p class="pane-desc">Bấm mũi tên để di chuyển vị trí, hoặc bật/tắt hiển thị:</p>
+          <h4 class="pane-title"><i class="fa-solid fa-list-check"></i> ${t('sidebar.sectionsTitle')}</h4>
+          <p class="pane-desc">${t('sidebar.sectionsDesc')}</p>
           <div id="section-order-list" class="section-order-list">
             <!-- Dynamically populated -->
           </div>
@@ -270,8 +274,14 @@ export class LeftSidebar {
       </div>
 
       <!-- Resizer Handle for drag resizing -->
-      <div class="sidebar-resizer-handle" title="Kéo chuột sang trái hoặc phải để điều chỉnh độ rộng panel trái"></div>
+      <div class="sidebar-resizer-handle" title="${t('sidebar.resizerTooltip')}"></div>
     `;
+
+    this.attachDomListeners();
+    this.setupResizer();
+    if (this.activeTab === 'sections') {
+      this.renderSectionOrderList();
+    }
   }
 
   private setupResizer(): void {
@@ -318,7 +328,7 @@ export class LeftSidebar {
     });
   }
 
-  private setupListeners(): void {
+  private attachDomListeners(): void {
     // Collapse button
     this.element.querySelector('#btn-collapse-sidebar')?.addEventListener('click', () => {
       this.collapse();
@@ -326,10 +336,6 @@ export class LeftSidebar {
 
     this.element.querySelector('#btn-sidebar-create-new-cv')?.addEventListener('click', () => {
       eventBus.emit('ui:modal-open', { modalId: 'new-project' });
-    });
-
-    eventBus.on('ui:toggle-left-sidebar', () => {
-      this.toggle();
     });
 
     // Tab switching
@@ -359,7 +365,7 @@ export class LeftSidebar {
         if (type) {
           const newBlock = ElementFactory.createBlock(type);
           stateManager.addBlock(newBlock);
-          eventBus.emit('ui:notification', { message: `Đã thêm khối "${newBlock.title}" vào CV!`, type: 'success' });
+          eventBus.emit('ui:notification', { message: t('sidebar.blockAddedToast', { title: newBlock.title }), type: 'success' });
         }
       });
     });
@@ -412,7 +418,7 @@ export class LeftSidebar {
       theme.fontHeadings = selectHeading.value;
       stateManager.setTheme(theme);
       themeManager.applyTheme(theme);
-      eventBus.emit('ui:notification', { message: 'Đã cập nhật font tiêu đề thành công!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('sidebar.fontHeadingsUpdated'), type: 'success' });
     });
 
     const selectBody = this.element.querySelector('#select-font-body') as HTMLSelectElement;
@@ -421,7 +427,7 @@ export class LeftSidebar {
       theme.fontBody = selectBody.value;
       stateManager.setTheme(theme);
       themeManager.applyTheme(theme);
-      eventBus.emit('ui:notification', { message: 'Đã cập nhật font nội dung thành công!', type: 'success' });
+      eventBus.emit('ui:notification', { message: t('sidebar.fontBodyUpdated'), type: 'success' });
     });
 
     // Spacing sliders
@@ -444,12 +450,22 @@ export class LeftSidebar {
       theme.spacingSectionMargin = val;
       stateManager.setTheme(theme);
     });
+  }
+
+  private setupEventBusSubscriptions(): void {
+    eventBus.on('ui:toggle-left-sidebar', () => {
+      this.toggle();
+    });
 
     // Re-render section list when blocks update
     eventBus.on('state:project-updated', () => {
       if (this.activeTab === 'sections') {
         this.renderSectionOrderList();
       }
+    });
+
+    eventBus.on('i18n:language-changed', () => {
+      this.render();
     });
   }
 
@@ -466,12 +482,12 @@ export class LeftSidebar {
         <div class="row-left">
           <i class="fa-solid ${block.icon || 'fa-star'} row-icon"></i>
           <span class="row-title">${block.title}</span>
-          <span class="row-col-badge">${block.column === 'left' ? 'Cột trái' : block.column === 'right' ? 'Cột phải' : 'Toàn trang'}</span>
+          <span class="row-col-badge">${block.column === 'left' ? t('sidebar.colLeft') : block.column === 'right' ? t('sidebar.colRight') : t('sidebar.colFull')}</span>
         </div>
         <div class="row-actions">
-          <button class="btn-order-action btn-move-up" title="Di chuyển lên" ${idx === 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-up"></i></button>
-          <button class="btn-order-action btn-move-down" title="Di chuyển xuống" ${idx === blocks.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-down"></i></button>
-          <button class="btn-order-action btn-toggle-vis" title="${block.visible ? 'Ẩn mục' : 'Hiện mục'}">
+          <button class="btn-order-action btn-move-up" title="${t('sidebar.moveUpTooltip')}" ${idx === 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-up"></i></button>
+          <button class="btn-order-action btn-move-down" title="${t('sidebar.moveDownTooltip')}" ${idx === blocks.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-down"></i></button>
+          <button class="btn-order-action btn-toggle-vis" title="${block.visible ? t('sidebar.hideSectionTooltip') : t('sidebar.showSectionTooltip')}">
             <i class="fa-solid ${block.visible ? 'fa-eye' : 'fa-eye-slash'}"></i>
           </button>
         </div>

@@ -2,6 +2,7 @@ import { PageDimensions } from '../../types/canvas';
 import { stateManager } from '../core/StateManager';
 import { historyManager } from '../history/HistoryManager';
 import { ResizePageDimensionsCommand } from '../history/Commands';
+import { t } from '../i18n/I18nManager';
 
 export class ArtboardResizer {
   private activeHandle: string | null = null;
@@ -173,6 +174,6 @@ function badgeText(wPx: number, hPx: number, badge: HTMLElement | null): boolean
   const pxToMm = 25.4 / 96;
   const wMm = Math.round(wPx * pxToMm);
   const hMm = Math.round(hPx * pxToMm);
-  badge.textContent = `Khổ trang: ${wMm}mm × ${hMm}mm (${wPx}px × ${hPx}px)`;
+  badge.textContent = t('artboard.dimBadge', { wMm, hMm, wPx, hPx });
   return true;
 }

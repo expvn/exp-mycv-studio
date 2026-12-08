@@ -1,7 +1,8 @@
 import { ICommand } from '../../types/system';
-import { BlockNode, BlockStyle, FlowPreset, LayoutMode, PageDimensions, CVTheme } from '../../types/canvas';
+import { BlockNode, BlockStyle, FlowPreset, PageDimensions, CVTheme } from '../../types/canvas';
 import { CVContent } from '../../types/cv';
 import { stateManager } from '../core/StateManager';
+import { t } from '../i18n/I18nManager';
 
 export class UpdateBlockStyleCommand implements ICommand {
   readonly description: string;
@@ -9,9 +10,9 @@ export class UpdateBlockStyleCommand implements ICommand {
   private prevStyle: BlockStyle;
   private nextStyle: BlockStyle;
 
-  constructor(blockId: string, nextStyle: Partial<BlockStyle>, description = 'Thay đổi định dạng khối') {
+  constructor(blockId: string, nextStyle: Partial<BlockStyle>, description?: string) {
     this.blockId = blockId;
-    this.description = description;
+    this.description = description || t('cmd.updateStyle');
     const block = stateManager.getProject().blocks.find((b) => b.id === blockId);
     this.prevStyle = { ...(block?.style || {}) };
     this.nextStyle = { ...this.prevStyle, ...nextStyle };
@@ -27,7 +28,9 @@ export class UpdateBlockStyleCommand implements ICommand {
 }
 
 export class MoveBlockCommand implements ICommand {
-  readonly description = 'Di chuyển vị trí khối';
+  get description(): string {
+    return t('cmd.moveBlock');
+  }
   constructor(
     private blockId: string,
     private prevX: number,
@@ -46,7 +49,9 @@ export class MoveBlockCommand implements ICommand {
 }
 
 export class ResizeBlockCommand implements ICommand {
-  readonly description = 'Thay đổi kích thước khối';
+  get description(): string {
+    return t('cmd.resizeBlock');
+  }
   constructor(
     private blockId: string,
     private prevW: number,
@@ -66,8 +71,8 @@ export class ResizeBlockCommand implements ICommand {
 
 export class AddBlockCommand implements ICommand {
   readonly description: string;
-  constructor(private block: BlockNode, description = 'Thêm khối mới') {
-    this.description = description;
+  constructor(private block: BlockNode, description?: string) {
+    this.description = description || t('cmd.addBlock');
   }
 
   execute(): void {
@@ -81,8 +86,8 @@ export class AddBlockCommand implements ICommand {
 
 export class DeleteBlockCommand implements ICommand {
   readonly description: string;
-  constructor(private block: BlockNode, description = 'Xóa khối') {
-    this.description = description;
+  constructor(private block: BlockNode, description?: string) {
+    this.description = description || t('cmd.deleteBlock');
   }
 
   execute(): void {
@@ -99,8 +104,8 @@ export class UpdateContentCommand implements ICommand {
   private prevContent: CVContent;
   private nextContent: CVContent;
 
-  constructor(nextContent: CVContent, description = 'Cập nhật nội dung CV') {
-    this.description = description;
+  constructor(nextContent: CVContent, description?: string) {
+    this.description = description || t('cmd.updateContent');
     this.prevContent = JSON.parse(JSON.stringify(stateManager.getContent()));
     this.nextContent = JSON.parse(JSON.stringify(nextContent));
   }
@@ -119,8 +124,8 @@ export class ChangeThemeCommand implements ICommand {
   private prevTheme: CVTheme;
   private nextTheme: CVTheme;
 
-  constructor(nextTheme: CVTheme, description = 'Đổi màu sắc / font chữ') {
-    this.description = description;
+  constructor(nextTheme: CVTheme, description?: string) {
+    this.description = description || t('cmd.changeTheme');
     this.prevTheme = JSON.parse(JSON.stringify(stateManager.getProject().theme));
     this.nextTheme = JSON.parse(JSON.stringify(nextTheme));
   }
@@ -135,7 +140,9 @@ export class ChangeThemeCommand implements ICommand {
 }
 
 export class ResizePageDimensionsCommand implements ICommand {
-  readonly description = 'Thay đổi kích thước trang canvas';
+  get description(): string {
+    return t('cmd.resizePage');
+  }
   private prevDims: PageDimensions;
   private nextDims: PageDimensions;
 
@@ -158,8 +165,8 @@ export class ChangeFlowPresetCommand implements ICommand {
   private prevPreset: FlowPreset;
   private nextPreset: FlowPreset;
 
-  constructor(nextPreset: FlowPreset, description = 'Đổi bố cục trang') {
-    this.description = description;
+  constructor(nextPreset: FlowPreset, description?: string) {
+    this.description = description || t('cmd.changeFlowPreset');
     this.prevPreset = stateManager.getProject().flowPreset;
     this.nextPreset = nextPreset;
   }

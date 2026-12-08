@@ -2,6 +2,7 @@ import { ISubsystem } from '../../types/system';
 import { FlowPreset, LayoutMode } from '../../types/canvas';
 import { stateManager } from '../core/StateManager';
 import { eventBus } from '../core/EventBus';
+import { t } from '../i18n/I18nManager';
 
 export interface LayoutPresetInfo {
   id: FlowPreset;
@@ -11,15 +12,23 @@ export interface LayoutPresetInfo {
 }
 
 export const LAYOUT_PRESETS: LayoutPresetInfo[] = [
-  { id: 'right-sidebar', name: 'Mặc định (Cột phải)', desc: 'Cột chính bên trái, cột liên hệ & kỹ năng bên phải', icon: 'fa-table-columns' },
-  { id: 'left-sidebar', name: 'Cột phụ bên trái', desc: 'Đổi cột phụ sang trái, kinh nghiệm & học vấn sang phải', icon: 'fa-table-columns' },
-  { id: 'split-50', name: 'Chia đôi 50/50', desc: 'Chia đều 2 cột cân bằng đối xứng', icon: 'fa-pause' },
-  { id: 'single-column', name: 'Một cột tinh gọn', desc: 'Tất cả nội dung xếp chồng tuần tự', icon: 'fa-bars' },
-  { id: 'cards', name: 'Dạng thẻ hiện đại', desc: 'Từng mục đóng khung thẻ có bóng đổ nhẹ sang trọng', icon: 'fa-border-all' },
-  { id: 'banner', name: 'Banner màu nổi bật', desc: 'Phần tên và chức danh ở đầu có dải màu nền nổi bật', icon: 'fa-window-maximize' },
-  { id: 'minimal', name: 'Tối giản phẳng', desc: 'Cắt giảm đường viền và timeline, tinh khiết', icon: 'fa-align-left' },
-  { id: 'frame', name: 'Khung viền cổ điển', desc: 'Bao quanh trang CV bằng viền đôi trang nhã', icon: 'fa-square' },
+  { id: 'right-sidebar', name: 'Default (Right Sidebar)', desc: 'Main column on the left, contact & skills sidebar on the right', icon: 'fa-table-columns' },
+  { id: 'left-sidebar', name: 'Left Sidebar', desc: 'Sidebar on the left, experience & education on the right', icon: 'fa-table-columns' },
+  { id: 'split-50', name: '50/50 Balanced Split', desc: 'Two balanced columns of equal width', icon: 'fa-pause' },
+  { id: 'single-column', name: 'Single Column Clean', desc: 'All sections stacked cleanly top to bottom', icon: 'fa-bars' },
+  { id: 'cards', name: 'Modern Cards', desc: 'Each section framed inside sleek elevated cards', icon: 'fa-border-all' },
+  { id: 'banner', name: 'Highlight Header Banner', desc: 'Full-width tinted banner framing your name and title', icon: 'fa-window-maximize' },
+  { id: 'minimal', name: 'Flat Minimalist', desc: 'Clean borderless layout without heavy decorations', icon: 'fa-align-left' },
+  { id: 'frame', name: 'Classic Framed Page', desc: 'Elegant double border framing the entire CV sheet', icon: 'fa-square' },
 ];
+
+export function getLocalizedLayoutPresets(): LayoutPresetInfo[] {
+  return LAYOUT_PRESETS.map((lp) => ({
+    ...lp,
+    name: t(`layout.${lp.id}.name`),
+    desc: t(`layout.${lp.id}.desc`),
+  }));
+}
 
 export class LayoutEngine implements ISubsystem {
   readonly id = 'layout-system';

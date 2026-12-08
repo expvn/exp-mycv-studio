@@ -1,6 +1,7 @@
 import { BlockNode } from '../../types/canvas';
 import { stateManager } from '../core/StateManager';
 import { eventBus } from '../core/EventBus';
+import { t } from '../i18n/I18nManager';
 
 export class FlowDragDropManager {
   private static isDragging = false;
@@ -86,7 +87,7 @@ export class FlowDragDropManager {
       <div class="ghost-icon"><i class="fa-solid ${block.icon || 'fa-cube'}"></i></div>
       <div class="ghost-info">
         <span class="ghost-title">${block.title}</span>
-        <span class="ghost-hint">Kéo đến vị trí hoặc cột mới</span>
+        <span class="ghost-hint">${t('dragDrop.ghostHint')}</span>
       </div>
     `;
     document.body.appendChild(ghost);
@@ -99,7 +100,7 @@ export class FlowDragDropManager {
     placeholder.innerHTML = `
       <div class="drop-placeholder-box">
         <i class="fa-solid fa-arrow-down-long"></i>
-        <span>Vị trí mới cho "${block.title}"</span>
+        <span>${t('dragDrop.placeholderNewPos', { title: block.title })}</span>
       </div>
     `;
     this.placeholderElement = placeholder;
@@ -241,7 +242,7 @@ export class FlowDragDropManager {
     });
 
     const blockTitle = this.activeBlock.title;
-    const colNameVi = targetColumn === 'left' ? 'Cột chính' : 'Cột phụ';
+    const colLabel = targetColumn === 'left' ? t('dragDrop.colMain') : t('dragDrop.colSidebar');
 
     this.resetState();
 
@@ -250,7 +251,7 @@ export class FlowDragDropManager {
     stateManager.selectBlock(blockInState ? blockInState.id : null);
 
     eventBus.emit('ui:notification', {
-      message: `Đã di chuyển khối "${blockTitle}" sang ${colNameVi} thành công!`,
+      message: t('dragDrop.movedToast', { title: blockTitle, col: colLabel }),
       type: 'success',
     });
   }
