@@ -19,7 +19,7 @@ import { RightInspector } from './ui/RightInspector';
 import { ModalDialogs } from './ui/ModalDialogs';
 
 async function bootstrapApp() {
-  console.log('[App] Starting EXP MyCV Studio v1.9.1...');
+  console.log('[App] Starting EXP MyCV Studio v1.9.2...');
 
   // Automatically maximize Tauri desktop window if running inside Tauri
   try {
@@ -122,7 +122,7 @@ async function bootstrapApp() {
     canvasEngine.fitToScreen();
   }, 250);
 
-  console.log('[App] EXP MyCV Studio v1.9.1 initialized and ready.');
+  console.log('[App] EXP MyCV Studio v1.9.2 initialized and ready.');
 }
 
 document.addEventListener('DOMContentLoaded', bootstrapApp);

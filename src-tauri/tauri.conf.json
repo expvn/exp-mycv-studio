@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "EXP MyCV Studio",
-  "version": "1.9.1",
+  "version": "1.9.2",
   "identifier": "com.mycv.studio",
   "build": {
     "frontendDist": "../dist",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "EXP MyCV Studio v1.9.1 - Professional CV Creator",
+        "title": "EXP MyCV Studio v1.9.2 - Professional CV Creator",
         "width": 1440,
         "height": 900,
         "minWidth": 1024,

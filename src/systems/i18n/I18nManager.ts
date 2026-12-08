@@ -93,7 +93,7 @@ export class I18nManager implements ISubsystem {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = this.currentLang;
       document.documentElement.style.setProperty('--font-ui', getUiFontForLanguage(this.currentLang));
-      document.title = `EXP MyCV Studio v1.9.1 - ${this.t('app.tagline')}`;
+      document.title = `EXP MyCV Studio v1.9.2 - ${this.t('app.tagline')}`;
     }
   }
 

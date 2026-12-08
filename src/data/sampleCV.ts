@@ -377,7 +377,7 @@ export const DEFAULT_BLOCKS = [
 export const INITIAL_PROJECT: CVProject = {
   id: 'project-default',
   name: 'CV_Senior_Software_Architect_Alex_Morgan',
-  version: '1.9.1',
+  version: '1.9.2',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,

@@ -31,10 +31,10 @@ export class TopNavbar {
 
     this.element.innerHTML = `
       <div class="topbar-left">
-        <div class="app-brand" title="${t('topbar.brandTooltip', { version: 'v1.9.1' })}">
+        <div class="app-brand" title="${t('topbar.brandTooltip', { version: 'v1.9.2' })}">
           <div class="brand-logo"><i class="fa-solid fa-file-invoice"></i></div>
           <div class="brand-text">
-            <span class="brand-name">EXP MyCV <span class="brand-badge">v1.9.1</span></span>
+            <span class="brand-name">EXP MyCV <span class="brand-badge">v1.9.2</span></span>
             <span class="brand-sub">${t('app.tagline')}</span>
           </div>
         </div>

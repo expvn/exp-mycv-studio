@@ -1,6 +1,6 @@
 [package]
 name = "mycv_studio"
-version = "1.9.1"
+version = "1.9.2"
 description = "EXP MyCV Studio - Professional Desktop CV Creator"
 authors = ["MyCV Team"]
 license = "MIT"
