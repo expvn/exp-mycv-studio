@@ -1,6 +1,7 @@
 import { ISubsystem } from '../../types/system';
 import { eventBus } from '../core/EventBus';
 import { SupportedLanguage, LanguageOption, SUPPORTED_LANGUAGES } from './types';
+import { getUiFontForLanguage } from '../theme/FontSystem';
 import { EN_TRANSLATIONS, TranslationKey, TranslationDictionary } from './locales/en';
 import { VI_TRANSLATIONS } from './locales/vi';
 import { ZH_TRANSLATIONS } from './locales/zh';
@@ -91,7 +92,8 @@ export class I18nManager implements ISubsystem {
   private applyDocumentLanguageMetadata(): void {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = this.currentLang;
-      document.title = `EXP MyCV Studio v1.8 - ${this.t('app.tagline')}`;
+      document.documentElement.style.setProperty('--font-ui', getUiFontForLanguage(this.currentLang));
+      document.title = `EXP MyCV Studio v1.9 - ${this.t('app.tagline')}`;
     }
   }
 

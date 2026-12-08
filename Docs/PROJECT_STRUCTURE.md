@@ -1,21 +1,25 @@
 # Sơ Đồ Cấu Trúc Dự Án (Project Structure)
-**EXP MyCV Studio v1.8 - Professional CV Creator**
+**EXP MyCV Studio v1.9 - Professional CV Creator**
 
-Dưới đây là cây thư mục và mô tả chi tiết của từng tệp trong dự án **EXP MyCV Studio v1.8**:
+Dưới đây là cây thư mục và mô tả chi tiết của từng tệp trong dự án **EXP MyCV Studio v1.9**:
 
 ```
 MYCV/
 ├── Docs/                              # Toàn bộ tài liệu dự án
-│   ├── README.md                      # Giới thiệu tổng quan & các tính năng chính v1.8
+│   ├── README.md                      # Giới thiệu tổng quan & các tính năng chính v1.9
 │   ├── ARCHITECTURE.md                # Kiến trúc System of Systems & Design Patterns
 │   ├── USER_GUIDE.md                  # Hướng dẫn sử dụng chi tiết từng chức năng & kiểu hiển thị
 │   ├── DEVELOPER_GUIDE.md             # Hướng dẫn kỹ thuật cho lập trình viên & mở rộng
 │   └── PROJECT_STRUCTURE.md           # Sơ đồ cấu trúc file và thư mục
 │
 ├── release/                           # Bản phát hành phân phối người dùng
-│   ├── EXP_MyCV_Studio_v1.8.exe       # File chạy Portable chạy ngay không cần cài đặt
-│   ├── EXP_MyCV_Studio_v1.8.msi       # Bộ cài đặt Windows Installer (.msi)
-│   └── EXP_MyCV_Studio_v1.8_Setup.exe # File cài đặt Windows Setup (NSIS)
+│   ├── EXP_MyCV_Studio_v1.9.exe       # File chạy Portable chạy ngay không cần cài đặt
+│   ├── EXP_MyCV_Studio_v1.9.msi       # Bộ cài đặt Windows Installer (.msi)
+│   ├── EXP_MyCV_Studio_v1.9.msix      # Gói cài đặt Windows App Package (.msix)
+│   └── EXP_MyCV_Studio_v1.9_Setup.exe # File cài đặt Windows Setup (NSIS)
+│
+├── scripts/                           # Script tự động đóng gói
+│   └── build-msix.ps1                 # Script đóng gói MSIX bằng Windows SDK MakeAppx.exe
 │
 ├── src/                               # Mã nguồn Frontend TypeScript & Giao diện
 │   ├── data/                          # Dữ liệu khởi tạo & Mẫu nội dung
@@ -62,7 +66,8 @@ MYCV/
 │   │   │   └── Commands.ts            # Các Command độc lập (Di chuyển, Đổi style, Cỡ trang...)
 │   │   │
 │   │   ├── theme/                     # Phân hệ Giao diện & Màu sắc
-│   │   │   └── ThemeManager.ts        # 24 bảng màu Preset, 7 màu chi tiết, bộ chọn Hex & nút Copy, 8 font tiếng Việt
+│   │   │   ├── FontSystem.ts          # Quản lý 16 font đa ngôn ngữ + đọc toàn bộ font hệ thống từ OS
+│   │   │   └── ThemeManager.ts        # 24 bảng màu Preset, 7 màu chi tiết, tự động đổi font theo ngôn ngữ
 │   │   │
 │   │   ├── persistence/               # Phân hệ Lưu trữ & Mở dự án
 │   │   │   └── ProjectManager.ts      # Adapter Pattern: Tauri Rust Local Folder & Web ZIP fallback
@@ -76,7 +81,7 @@ MYCV/
 │   │   └── system.ts                  # Kiểu ISubsystem và SystemEventMap
 │   │
 │   ├── ui/                            # Các thành phần Giao diện Người dùng (View Layer)
-│   │   ├── TopNavbar.ts               # Thanh tiêu đề trên cùng (EXP MyCV v1.8, Ngôn ngữ, Tạo CV, Mở, Lưu, Xuất PDF)
+│   │   ├── TopNavbar.ts               # Thanh tiêu đề trên cùng (EXP MyCV v1.9, Ngôn ngữ, Tạo CV, Mở, Lưu, Xuất PDF)
 │   │   ├── RibbonToolbar.ts           # Thanh Ribbon chuẩn Word (Font, Cỡ, Căn lề, Scope Selector)
 │   │   ├── LeftSidebar.ts             # Sidebar trái (Thêm 16 khối, Chọn 8 bố cục, Bảng màu & Font)
 │   │   ├── RightInspector.ts          # Panel phải (Kiểu hiển thị theo từng khối, 7 màu chi tiết, 24 Presets, Quản lý items)
@@ -89,13 +94,13 @@ MYCV/
 ├── src-tauri/                         # Mã nguồn Backend Rust & Cấu hình Desktop Tauri
 │   ├── src/
 │   │   ├── main.rs                    # Điểm khởi chạy nhị phân Windows
-│   │   └── lib.rs                     # Định nghĩa Tauri IPC Commands (Lưu thư mục dự án cạnh app)
-│   ├── Cargo.toml                     # Cấu hình gói Rust & Dependencies (v1.8.0)
-│   ├── tauri.conf.json                # Cấu hình Tauri (EXP MyCV Studio v1.8, maximized: true, title)
+│   │   └── lib.rs                     # Định nghĩa Tauri IPC Commands (Lưu dự án, liệt kê font hệ thống)
+│   ├── Cargo.toml                     # Cấu hình gói Rust & Dependencies (v1.9.0)
+│   ├── tauri.conf.json                # Cấu hình Tauri (EXP MyCV Studio v1.9, maximized: true, title)
 │   └── icons/                         # Biểu tượng ứng dụng đa kích thước (.ico, .png)
 │
 ├── index.html                         # Điểm vào HTML chính, nạp Google Fonts & Font Awesome
-├── package.json                       # Khai báo thư viện Node.js, Scripts (v1.8.0)
+├── package.json                       # Khai báo thư viện Node.js, Scripts (v1.9.0)
 ├── tsconfig.json                      # Cấu hình TypeScript compiler
 └── vite.config.ts                     # Cấu hình trình đóng gói Vite
 ```

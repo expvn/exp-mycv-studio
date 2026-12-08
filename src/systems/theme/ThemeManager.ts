@@ -2,7 +2,19 @@ import { ISubsystem } from '../../types/system';
 import { CVTheme } from '../../types/canvas';
 import { stateManager } from '../core/StateManager';
 import { eventBus } from '../core/EventBus';
-import { t } from '../i18n/I18nManager';
+import { t, i18nManager } from '../i18n/I18nManager';
+import { SupportedLanguage } from '../i18n/types';
+import {
+  FontOption,
+  CURATED_FONT_OPTIONS,
+  LANGUAGE_FONT_PRESETS,
+  detectFontScript,
+  isSerifFont,
+  fontSystem,
+} from './FontSystem';
+
+export type { FontOption };
+export { fontSystem };
 
 export interface ThemePreset {
   id: string;
@@ -18,12 +30,6 @@ export interface ThemePreset {
   lightText: string;
   bg: string;
   dark?: string;
-}
-
-export interface FontOption {
-  id: string;
-  name: string;
-  category: 'sans-serif' | 'serif';
 }
 
 export const THEME_PRESETS: ThemePreset[] = [
@@ -365,16 +371,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   },
 ];
 
-export const FONT_OPTIONS: FontOption[] = [
-  { id: "'Be Vietnam Pro', sans-serif", name: 'Be Vietnam Pro (Modern geometric sans)', category: 'sans-serif' },
-  { id: "'Inter', sans-serif", name: 'Inter (Minimal, clean & professional)', category: 'sans-serif' },
-  { id: "'Montserrat', sans-serif", name: 'Montserrat (Bold geometric display)', category: 'sans-serif' },
-  { id: "'Outfit', sans-serif", name: 'Outfit (Friendly rounded geometric)', category: 'sans-serif' },
-  { id: "'Playfair Display', serif", name: 'Playfair Display (Classic editorial serif)', category: 'serif' },
-  { id: "'Cormorant Garamond', serif", name: 'Cormorant Garamond (Luxury high-contrast serif)', category: 'serif' },
-  { id: "'Lora', serif", name: 'Lora (Balanced contemporary serif)', category: 'serif' },
-  { id: "'Merriweather', serif", name: 'Merriweather (Authoritative readable serif)', category: 'serif' },
-];
+export const FONT_OPTIONS: FontOption[] = CURATED_FONT_OPTIONS;
 
 export function getLocalizedThemePresets(): ThemePreset[] {
   return THEME_PRESETS.map((p) => ({
@@ -384,20 +381,7 @@ export function getLocalizedThemePresets(): ThemePreset[] {
 }
 
 export function getLocalizedFontOptions(): FontOption[] {
-  const keyMap: Record<string, string> = {
-    "'Be Vietnam Pro', sans-serif": 'font.beVietnamPro',
-    "'Inter', sans-serif": 'font.inter',
-    "'Montserrat', sans-serif": 'font.montserrat',
-    "'Outfit', sans-serif": 'font.outfit',
-    "'Playfair Display', serif": 'font.playfairDisplay',
-    "'Cormorant Garamond', serif": 'font.cormorantGaramond',
-    "'Lora', serif": 'font.lora',
-    "'Merriweather', serif": 'font.merriweather',
-  };
-  return FONT_OPTIONS.map((f) => ({
-    ...f,
-    name: keyMap[f.id] ? t(keyMap[f.id]) : f.name,
-  }));
+  return fontSystem.getCuratedFontOptions();
 }
 
 export class ThemeManager implements ISubsystem {
@@ -405,6 +389,7 @@ export class ThemeManager implements ISubsystem {
   readonly name = 'Theme & Typography Engine';
 
   private static instance: ThemeManager;
+  private lastLatinFonts: { fontHeadings: string; fontBody: string } | null = null;
 
   private constructor() {}
 
@@ -415,7 +400,16 @@ export class ThemeManager implements ISubsystem {
     return ThemeManager.instance;
   }
 
-  public init(): void {
+  public async init(): Promise<void> {
+    // Preload OS installed system fonts before UI dropdowns mount
+    await fontSystem.loadSystemFonts();
+
+    // Sync typography to active UI language if startup language is CJK and theme still uses Latin defaults
+    const startupLang = i18nManager.getLanguage();
+    if (startupLang === 'zh' || startupLang === 'ja' || startupLang === 'ko') {
+      this.applyLanguageTypography(startupLang, false);
+    }
+
     // Apply current theme on bootstrap
     const theme = stateManager.getProject().theme;
     this.applyTheme(theme);
@@ -428,6 +422,98 @@ export class ThemeManager implements ISubsystem {
     eventBus.on('theme:custom-color', ({ color }) => {
       this.applyCustomColor(color);
     });
+
+    eventBus.on('i18n:language-changed', ({ language }) => {
+      this.applyLanguageTypography(language, true);
+    });
+  }
+
+  public async refreshSystemFonts(): Promise<string[]> {
+    const fonts = await fontSystem.loadSystemFonts(true);
+    eventBus.emit('theme:fonts-updated', { systemFontsCount: fonts.length });
+    return fonts;
+  }
+
+  /**
+   * Automatically switches active CV fonts when user switches between CJK languages
+   * (Chinese / Japanese / Korean) and Latin languages, preserving serif vs sans-serif character.
+   */
+  public applyLanguageTypography(lang: SupportedLanguage, emitChange = true): void {
+    const project = stateManager.getProject();
+    const theme = project.theme;
+    const isCjkTarget = lang === 'zh' || lang === 'ja' || lang === 'ko';
+
+    let themeChanged = false;
+    let blocksChanged = false;
+
+    if (isCjkTarget) {
+      const targetPreset = LANGUAGE_FONT_PRESETS[lang];
+      const headingScript = detectFontScript(theme.fontHeadings);
+      const bodyScript = detectFontScript(theme.fontBody);
+
+      if (headingScript === 'latin' || bodyScript === 'latin') {
+        this.lastLatinFonts = {
+          fontHeadings: headingScript === 'latin' ? theme.fontHeadings : LANGUAGE_FONT_PRESETS.latin.serif,
+          fontBody: bodyScript === 'latin' ? theme.fontBody : LANGUAGE_FONT_PRESETS.latin.sans,
+        };
+      }
+
+      if (headingScript !== lang) {
+        theme.fontHeadings = isSerifFont(theme.fontHeadings) ? targetPreset.serif : targetPreset.sans;
+        themeChanged = true;
+      }
+
+      if (bodyScript !== lang) {
+        theme.fontBody = isSerifFont(theme.fontBody) ? targetPreset.serif : targetPreset.sans;
+        themeChanged = true;
+      }
+
+      // Also adapt any blocks with explicit font overrides from incompatible scripts
+      project.blocks.forEach((block) => {
+        if (block.style?.fontFamily && detectFontScript(block.style.fontFamily) !== lang) {
+          block.style.fontFamily = isSerifFont(block.style.fontFamily) ? targetPreset.serif : targetPreset.sans;
+          blocksChanged = true;
+        }
+      });
+    } else {
+      const targetPreset = LANGUAGE_FONT_PRESETS.latin;
+      const headingScript = detectFontScript(theme.fontHeadings);
+      const bodyScript = detectFontScript(theme.fontBody);
+
+      if (headingScript === 'zh' || headingScript === 'ja' || headingScript === 'ko') {
+        theme.fontHeadings =
+          this.lastLatinFonts?.fontHeadings ||
+          (isSerifFont(theme.fontHeadings) ? targetPreset.serif : targetPreset.sans);
+        themeChanged = true;
+      }
+
+      if (bodyScript === 'zh' || bodyScript === 'ja' || bodyScript === 'ko') {
+        theme.fontBody =
+          this.lastLatinFonts?.fontBody ||
+          (isSerifFont(theme.fontBody) ? targetPreset.serif : targetPreset.sans);
+        themeChanged = true;
+      }
+
+      project.blocks.forEach((block) => {
+        if (block.style?.fontFamily) {
+          const s = detectFontScript(block.style.fontFamily);
+          if (s === 'zh' || s === 'ja' || s === 'ko') {
+            block.style.fontFamily = isSerifFont(block.style.fontFamily) ? targetPreset.serif : targetPreset.sans;
+            blocksChanged = true;
+          }
+        }
+      });
+    }
+
+    if (blocksChanged) {
+      stateManager.setProject(project, emitChange);
+    }
+    if (themeChanged) {
+      if (emitChange) {
+        stateManager.setTheme(theme);
+      }
+      this.applyTheme(theme);
+    }
   }
 
   public applyTheme(theme: CVTheme): void {
@@ -477,7 +563,14 @@ export class ThemeManager implements ISubsystem {
     });
 
     document.querySelectorAll<HTMLElement>('.cv-name-text, .section-title, .editable-section-title').forEach((el) => {
-      el.style.fontFamily = theme.fontHeadings;
+      const parentBlock = el.closest('.cv-block-node') as HTMLElement | null;
+      const blockId = parentBlock?.getAttribute('data-block-id');
+      const block = blockId ? stateManager.getProject().blocks.find((b) => b.id === blockId) : undefined;
+      if (block?.style?.fontFamily) {
+        el.style.fontFamily = block.style.fontFamily;
+      } else {
+        el.style.fontFamily = theme.fontHeadings;
+      }
     });
   }
 

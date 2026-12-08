@@ -146,7 +146,7 @@ const techBlocks: BlockNode[] = [
 const techProject: CVProject = {
   id: 'template-software-cloud',
   name: 'CV_Ky_Su_Phan_Mem_Tran_Duc_Thang',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -312,7 +312,7 @@ const gameDevBlocks: BlockNode[] = [
 const gameDevProject: CVProject = {
   id: 'template-game-dev',
   name: 'CV_Lap_Trinh_Vien_Game_Hoang_Van_Khanh',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -432,7 +432,7 @@ const aiContent: CVContent = {
 const aiProject: CVProject = {
   id: 'template-ai-data',
   name: 'CV_Tri_Tue_Nhan_Tao_Pham_Quang_Huy',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -568,7 +568,7 @@ const designContent: CVContent = {
 const designProject: CVProject = {
   id: 'template-product-design',
   name: 'CV_Thiet_Ke_UIUX_Le_Mai_Chi',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -696,7 +696,7 @@ const marketingContent: CVContent = {
 const marketingProject: CVProject = {
   id: 'template-marketing-growth',
   name: 'CV_Marketing_Tang_Truong_Nguyen_Phuong_Anh',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -821,7 +821,7 @@ const financeContent: CVContent = {
 const financeProject: CVProject = {
   id: 'template-finance-banking',
   name: 'CV_Tai_Chinh_Ngan_Hang_Tran_Anh_Tuan',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -946,7 +946,7 @@ const roboticsContent: CVContent = {
 const roboticsProject: CVProject = {
   id: 'template-mechatronics-robotics',
   name: 'CV_Co_Dien_Tu_Dang_Minh_Triet',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1070,7 +1070,7 @@ const hrContent: CVContent = {
 const hrProject: CVProject = {
   id: 'template-hr-talent',
   name: 'CV_Quan_Tri_Nhan_Su_Vu_Thu_Huyen',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1195,7 +1195,7 @@ const supplyChainContent: CVContent = {
 const supplyChainProject: CVProject = {
   id: 'template-supply-chain',
   name: 'CV_Chuoi_Cung_Ung_Le_Dinh_Minh',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1319,7 +1319,7 @@ const pmContent: CVContent = {
 const pmProject: CVProject = {
   id: 'template-project-manager',
   name: 'CV_Quan_Ly_Du_An_Nguyen_Viet_Dung',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1443,7 +1443,7 @@ const pharmaGenericContent: CVContent = {
 const pharmaGenericProject: CVProject = {
   id: 'template-pharma-clinical',
   name: 'CV_Duoc_Pham_Nguyen_Hai_Nam',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1565,7 +1565,7 @@ const contentMediaData: CVContent = {
 const contentMediaProject: CVProject = {
   id: 'template-content-media',
   name: 'CV_Bien_Tap_Vien_Bao_Tram',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1688,7 +1688,7 @@ const archContent: CVContent = {
 const archProject: CVProject = {
   id: 'template-architecture-interior',
   name: 'CV_Kien_Truc_Su_Vu_Duc_Minh',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1811,7 +1811,7 @@ const legalContent: CVContent = {
 const legalProject: CVProject = {
   id: 'template-legal-counsel',
   name: 'CV_Luat_Su_Phap_Che_Nguyen_Van_Quan',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -1936,7 +1936,7 @@ const fresherContent: CVContent = {
 const fresherProject: CVProject = {
   id: 'template-fresher-graduate',
   name: 'CV_Management_Trainee_Do_Phuong_Linh',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,
@@ -2041,7 +2041,7 @@ const blankContent: CVContent = {
 const blankProject: CVProject = {
   id: 'template-blank',
   name: 'Untitled_CV',
-  version: '1.8.0',
+  version: '1.9.0',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   pageDimensions: DEFAULT_PAGE_DIMENSIONS,

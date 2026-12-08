@@ -1,4 +1,4 @@
-import { getLocalizedFontOptions } from '../systems/theme/ThemeManager';
+import { fontSystem } from '../systems/theme/FontSystem';
 import { FormattingManager, FormattingScope } from '../systems/tools/FormattingManager';
 import { AlignmentEngine } from '../systems/layout/AlignmentEngine';
 import { stateManager } from '../systems/core/StateManager';
@@ -25,7 +25,6 @@ export class RibbonToolbar {
 
   private render(): void {
     const currentTheme = stateManager.getProject().theme;
-    const fonts = getLocalizedFontOptions();
     const prevScope = this.scopeSelect?.value || 'auto';
     const prevFontSize = this.fontSizeInput?.value || String(Math.round(currentTheme.baseFontSize || 12));
     const prevTextColor = (this.element.querySelector('#ribbon-text-color') as HTMLInputElement | null)?.value || '#2D2725';
@@ -51,10 +50,7 @@ export class RibbonToolbar {
           <i class="fa-solid fa-heading ribbon-group-icon"></i>
           <span class="ribbon-label-prefix">${t('ribbon.headingPrefix')}</span>
           <select id="ribbon-font-headings" class="ribbon-select">
-            ${fonts.map(
-              (f) =>
-                `<option value="${f.id}" ${currentTheme.fontHeadings.includes(f.name.split(' ')[0]) ? 'selected' : ''}>${f.name.split(' ')[0]}</option>`
-            ).join('')}
+            ${fontSystem.renderFontSelectOptionsHtml(currentTheme.fontHeadings, { shortLabels: true })}
           </select>
         </div>
 
@@ -63,10 +59,7 @@ export class RibbonToolbar {
           <i class="fa-solid fa-paragraph ribbon-group-icon"></i>
           <span class="ribbon-label-prefix">${t('ribbon.bodyPrefix')}</span>
           <select id="ribbon-font-body" class="ribbon-select">
-            ${fonts.map(
-              (f) =>
-                `<option value="${f.id}" ${currentTheme.fontBody.includes(f.name.split(' ')[0]) ? 'selected' : ''}>${f.name.split(' ')[0]}</option>`
-            ).join('')}
+            ${fontSystem.renderFontSelectOptionsHtml(currentTheme.fontBody, { shortLabels: true })}
           </select>
         </div>
 
@@ -278,15 +271,13 @@ export class RibbonToolbar {
     eventBus.on('i18n:language-changed', () => {
       this.render();
     });
+
+    eventBus.on('theme:fonts-updated', () => {
+      this.render();
+    });
   }
 
   private syncSelectValue(select: HTMLSelectElement, value: string): void {
-    if (!select) return;
-    for (let i = 0; i < select.options.length; i++) {
-      if (value.includes(select.options[i].text) || select.options[i].value === value) {
-        select.selectedIndex = i;
-        break;
-      }
-    }
+    fontSystem.syncSelectToFont(select, value);
   }
 }

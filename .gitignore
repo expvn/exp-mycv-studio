@@ -37,6 +37,8 @@ target/
 src-tauri/gen/schemas
 *.exe
 *.msi
+*.msix
+*.appx
 *.dmg
 *.AppImage
 *.deb
@@ -60,6 +62,7 @@ node_modules/
 *.cert
 *.pfx
 *.p12
+*.cer
 
 # ------------------------------------------------------------------------------
 # 5. OS & Editor Metadata

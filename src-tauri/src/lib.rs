@@ -40,22 +40,163 @@ pub struct ProjectSummary {
     pub has_assets: bool,
 }
 
-/// Helper function to get base directory next to current executable
+/// Helper function to get base directory next to current executable,
+/// falling back to LocalAppData when installed in a read-only location (e.g. MSIX WindowsApps or Program Files).
 fn get_base_directory() -> PathBuf {
     if let Ok(exe_path) = std::env::current_exe() {
         if let Some(parent) = exe_path.parent() {
             // Check if we are running in target/debug or target/release during dev
             let parent_str = parent.to_string_lossy();
-            if parent_str.contains("target\\debug") || parent_str.contains("target/debug") 
-                || parent_str.contains("target\\release") || parent_str.contains("target/release") {
+            let parent_lower = parent_str.to_lowercase();
+            if parent_str.contains("target\\debug") || parent_str.contains("target/debug")
+                || parent_str.contains("target\\release") || parent_str.contains("target/release")
+            {
                 if let Ok(cwd) = std::env::current_dir() {
                     return cwd;
                 }
             }
+
+            // Inside MSIX (WindowsApps) or Program Files, exe directory is read-only: use LOCALAPPDATA
+            if parent_lower.contains("\\windowsapps\\") || parent_lower.contains("\\program files") {
+                if let Some(local_app_data) = std::env::var_os("LOCALAPPDATA") {
+                    return PathBuf::from(local_app_data).join("EXP MyCV Studio");
+                }
+            }
+
+            // Verify writability of candidate directory before using it
+            let probe_dir = parent.join("CV_Projects");
+            if fs::create_dir_all(&probe_dir).is_ok() {
+                return parent.to_path_buf();
+            }
+
+            if let Some(local_app_data) = std::env::var_os("LOCALAPPDATA") {
+                return PathBuf::from(local_app_data).join("EXP MyCV Studio");
+            }
+
             return parent.to_path_buf();
         }
     }
     std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
+}
+
+#[cfg(target_os = "windows")]
+mod win_fonts {
+    use std::collections::BTreeSet;
+    use std::ffi::c_void;
+
+    const DEFAULT_CHARSET: u8 = 1;
+    const LF_FACESIZE: usize = 32;
+
+    #[repr(C)]
+    struct LogFontW {
+        lf_height: i32,
+        lf_width: i32,
+        lf_escapement: i32,
+        lf_orientation: i32,
+        lf_weight: i32,
+        lf_italic: u8,
+        lf_underline: u8,
+        lf_strike_out: u8,
+        lf_char_set: u8,
+        lf_out_precision: u8,
+        lf_clip_precision: u8,
+        lf_quality: u8,
+        lf_pitch_and_family: u8,
+        lf_face_name: [u16; LF_FACESIZE],
+    }
+
+    #[link(name = "user32")]
+    extern "system" {
+        fn GetDC(hwnd: *mut c_void) -> *mut c_void;
+        fn ReleaseDC(hwnd: *mut c_void, hdc: *mut c_void) -> i32;
+    }
+
+    #[link(name = "gdi32")]
+    extern "system" {
+        fn EnumFontFamiliesExW(
+            hdc: *mut c_void,
+            lp_logfont: *const LogFontW,
+            lp_proc: extern "system" fn(*const LogFontW, *const c_void, u32, isize) -> i32,
+            l_param: isize,
+            dw_flags: u32,
+        ) -> i32;
+    }
+
+    extern "system" fn enum_font_callback(
+        lpelfe: *const LogFontW,
+        _lpntme: *const c_void,
+        _font_type: u32,
+        lparam: isize,
+    ) -> i32 {
+        if lpelfe.is_null() || lparam == 0 {
+            return 1;
+        }
+        unsafe {
+            let face = &(*lpelfe).lf_face_name;
+            let len = face.iter().position(|&c| c == 0).unwrap_or(face.len());
+            let name = String::from_utf16_lossy(&face[..len]).trim().to_string();
+            if !name.is_empty() && !name.starts_with('@') {
+                let set = &mut *(lparam as *mut BTreeSet<String>);
+                set.insert(name);
+            }
+        }
+        1
+    }
+
+    pub fn list_fonts() -> Vec<String> {
+        let mut fonts = BTreeSet::new();
+        unsafe {
+            let hdc = GetDC(std::ptr::null_mut());
+            if !hdc.is_null() {
+                let lf = LogFontW {
+                    lf_height: 0,
+                    lf_width: 0,
+                    lf_escapement: 0,
+                    lf_orientation: 0,
+                    lf_weight: 0,
+                    lf_italic: 0,
+                    lf_underline: 0,
+                    lf_strike_out: 0,
+                    lf_char_set: DEFAULT_CHARSET,
+                    lf_out_precision: 0,
+                    lf_clip_precision: 0,
+                    lf_quality: 0,
+                    lf_pitch_and_family: 0,
+                    lf_face_name: [0; LF_FACESIZE],
+                };
+                let ptr = (&mut fonts as *mut BTreeSet<String>) as isize;
+                EnumFontFamiliesExW(hdc, &lf, enum_font_callback, ptr, 0);
+                ReleaseDC(std::ptr::null_mut(), hdc);
+            }
+        }
+        let mut result: Vec<String> = fonts.into_iter().collect();
+        result.sort_by(|a, b| a.to_lowercase().cmp(&b.to_lowercase()));
+        result
+    }
+}
+
+#[tauri::command]
+fn get_system_fonts() -> Result<Vec<String>, String> {
+    #[cfg(target_os = "windows")]
+    {
+        Ok(win_fonts::list_fonts())
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        Ok(Vec::new())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_system_fonts_enumeration() {
+        let fonts = get_system_fonts().expect("should enumerate fonts");
+        println!("Enumerated {} fonts", fonts.len());
+        assert!(!fonts.is_empty(), "Expected at least one system font on Windows");
+    }
 }
 
 /// Helper to sanitize folder name
@@ -275,7 +416,8 @@ pub fn run() {
             load_cv_project,
             list_saved_cv_projects,
             open_project_folder,
-            get_projects_root_dir
+            get_projects_root_dir,
+            get_system_fonts
         ])
         .run(tauri::generate_context!())
         .expect("error while building tauri application");

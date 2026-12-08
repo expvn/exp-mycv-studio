@@ -22,7 +22,8 @@ import {
   QuoteItem,
 } from '../types/cv';
 import { MarkdownParser } from '../utils/markdownParser';
-import { getLocalizedFontOptions, FontOption, getLocalizedThemePresets, themeManager } from '../systems/theme/ThemeManager';
+import { getLocalizedThemePresets, themeManager } from '../systems/theme/ThemeManager';
+import { fontSystem, formatSystemFontCss } from '../systems/theme/FontSystem';
 import { t } from '../systems/i18n/I18nManager';
 
 export class RightInspector {
@@ -148,7 +149,6 @@ export class RightInspector {
   private renderDocumentOverview(): void {
     const project = stateManager.getProject();
     const dims = project.pageDimensions;
-    const fontOptions = getLocalizedFontOptions();
     const themePresets = getLocalizedThemePresets();
 
     this.contentContainer.innerHTML = `
@@ -216,15 +216,37 @@ export class RightInspector {
           <div class="form-group-sm">
             <label>${t('inspector.fontHeadingsLabel')}</label>
             <select id="doc-prop-font-headings" class="prop-select">
-              ${fontOptions.map((f: FontOption) => `<option value="${f.id}" ${project.theme.fontHeadings === f.id ? 'selected' : ''}>${f.name}</option>`).join('')}
+              ${fontSystem.renderFontSelectOptionsHtml(project.theme.fontHeadings)}
             </select>
           </div>
 
           <div class="form-group-sm" style="margin-top: 8px;">
             <label>${t('inspector.fontBodyLabel')}</label>
             <select id="doc-prop-font-body" class="prop-select">
-              ${fontOptions.map((f: FontOption) => `<option value="${f.id}" ${project.theme.fontBody === f.id ? 'selected' : ''}>${f.name}</option>`).join('')}
+              ${fontSystem.renderFontSelectOptionsHtml(project.theme.fontBody)}
             </select>
+          </div>
+
+          <div class="font-system-picker">
+            <div class="font-system-input-row">
+              <input
+                type="text"
+                id="doc-sys-font-input"
+                class="font-system-input"
+                list="doc-sys-fonts-datalist"
+                placeholder="${t('font.searchSystemPlaceholder')}"
+              />
+              <button id="btn-doc-refresh-fonts" class="btn-font-refresh" title="${t('font.refreshSystemTooltip')}">
+                <i class="fa-solid fa-rotate"></i>
+              </button>
+            </div>
+            <datalist id="doc-sys-fonts-datalist">
+              ${fontSystem.renderSystemFontDatalistOptions()}
+            </datalist>
+            <div class="font-system-actions">
+              <button id="btn-doc-apply-heading-font" class="btn-font-apply-xs">${t('font.applyToHeadingBtn')}</button>
+              <button id="btn-doc-apply-body-font" class="btn-font-apply-xs">${t('font.applyToBodyBtn')}</button>
+            </div>
           </div>
 
           <div class="prop-grid-2" style="margin-top: 8px;">
@@ -397,6 +419,27 @@ export class RightInspector {
     const fontBody = this.element.querySelector('#doc-prop-font-body') as HTMLSelectElement;
     fontBody?.addEventListener('change', () => {
       themeManager.setFontBody(fontBody.value);
+    });
+
+    const docSysFontInput = this.element.querySelector('#doc-sys-font-input') as HTMLInputElement;
+    this.element.querySelector('#btn-doc-refresh-fonts')?.addEventListener('click', async () => {
+      const fonts = await themeManager.refreshSystemFonts();
+      eventBus.emit('ui:notification', {
+        message: t('font.systemFontsRefreshed', { count: fonts.length }),
+        type: 'info',
+      });
+    });
+
+    this.element.querySelector('#btn-doc-apply-heading-font')?.addEventListener('click', () => {
+      const raw = docSysFontInput?.value.trim();
+      if (!raw) return;
+      themeManager.setFontHeadings(formatSystemFontCss(raw));
+    });
+
+    this.element.querySelector('#btn-doc-apply-body-font')?.addEventListener('click', () => {
+      const raw = docSysFontInput?.value.trim();
+      if (!raw) return;
+      themeManager.setFontBody(formatSystemFontCss(raw));
     });
 
     const baseFontSize = this.element.querySelector('#doc-prop-base-font-size') as HTMLInputElement;
@@ -595,7 +638,6 @@ export class RightInspector {
     const isFreeform = stateManager.getProject().layoutMode === 'freeform';
     const content = stateManager.getContent();
     const displayModes = this.getDisplayModesForBlockType(block.type);
-    const fontOptions = getLocalizedFontOptions();
 
     this.contentContainer.innerHTML = `
       <div class="inspector-header">
@@ -719,9 +761,26 @@ export class RightInspector {
           <div class="form-group-sm">
             <label>${t('inspector.blockFontLabel')}</label>
             <select id="prop-block-font" class="prop-select">
-              <option value="" ${!block.style?.fontFamily ? 'selected' : ''}>${t('inspector.blockFontDefault')}</option>
-              ${fontOptions.map((f: FontOption) => `<option value="${f.id}" ${block.style?.fontFamily === f.id ? 'selected' : ''}>${f.name}</option>`).join('')}
+              ${fontSystem.renderFontSelectOptionsHtml(block.style?.fontFamily || '', {
+                includeInheritDefault: true,
+                inheritLabel: t('inspector.blockFontDefault'),
+              })}
             </select>
+            <div class="font-system-picker" style="margin-top: 6px;">
+              <div class="font-system-input-row">
+                <input
+                  type="text"
+                  id="block-sys-font-input"
+                  class="font-system-input"
+                  list="block-sys-fonts-datalist"
+                  placeholder="${t('font.searchSystemPlaceholder')}"
+                />
+                <button id="btn-block-apply-sys-font" class="btn-font-apply-xs" style="flex: 0 0 auto;">${t('font.applyToBlockBtn')}</button>
+              </div>
+              <datalist id="block-sys-fonts-datalist">
+                ${fontSystem.renderSystemFontDatalistOptions()}
+              </datalist>
+            </div>
           </div>
 
           <div class="prop-grid-2" style="margin-top: 8px;">
@@ -1801,6 +1860,15 @@ export class RightInspector {
     blockFont?.addEventListener('change', () => {
       const val = blockFont.value;
       stateManager.updateBlockStyle(block.id, { fontFamily: val || undefined });
+    });
+
+    const blockSysFontInput = this.element.querySelector('#block-sys-font-input') as HTMLInputElement;
+    this.element.querySelector('#btn-block-apply-sys-font')?.addEventListener('click', () => {
+      const raw = blockSysFontInput?.value.trim();
+      if (!raw) return;
+      const cssFont = formatSystemFontCss(raw);
+      stateManager.updateBlockStyle(block.id, { fontFamily: cssFont });
+      fontSystem.syncSelectToFont(blockFont, cssFont);
     });
 
     const blockFontSize = this.element.querySelector('#prop-block-font-size') as HTMLInputElement;
@@ -3247,6 +3315,11 @@ export class RightInspector {
     this.updateControlValue('doc-color-primary', theme.primaryColor || '#B07060');
     this.updateControlValue('doc-color-bg', theme.bgColor || '#FFFFFF');
 
+    const fontHeadings = this.element.querySelector('#doc-prop-font-headings') as HTMLSelectElement | null;
+    const fontBody = this.element.querySelector('#doc-prop-font-body') as HTMLSelectElement | null;
+    fontSystem.syncSelectToFont(fontHeadings, theme.fontHeadings);
+    fontSystem.syncSelectToFont(fontBody, theme.fontBody);
+
     // Update active state in preset cards
     this.element.querySelectorAll('.preset-color-card').forEach((card) => {
       const pid = card.getAttribute('data-preset-id');
@@ -3361,6 +3434,10 @@ export class RightInspector {
       const badge = this.element.querySelector('#col-split-val-badge');
       if (slider) slider.value = `${leftWidthPercent}`;
       if (badge) badge.textContent = `${leftWidthPercent}% | ${100 - leftWidthPercent}%`;
+    });
+
+    eventBus.on('theme:fonts-updated', () => {
+      this.render();
     });
 
     eventBus.on('i18n:language-changed', () => {

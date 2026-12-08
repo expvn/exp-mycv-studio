@@ -1,6 +1,18 @@
-# EXP MyCV Studio v1.8 - Professional CV Creator (Desktop & Web)
+# EXP MyCV Studio v1.9 - Professional CV Creator (Desktop & Web)
 
 **EXP MyCV Studio** (Tagline: *Professional CV Creator*) là một ứng dụng máy tính (Desktop App) chuyên nghiệp được xây dựng dựa trên **Tauri 2** và kiến trúc **Hệ thống của các Hệ thống (System of Systems)**. Ứng dụng cung cấp bộ công cụ toàn diện lấy cảm hứng từ các phần mềm thiết kế và soạn thảo hàng đầu như **Microsoft Word, Figma, Adobe Photoshop và Adobe Illustrator**, giúp người dùng dễ dàng tạo, tùy biến, xuất bản và lưu trữ các mẫu CV đẹp mắt, chuẩn mực và sắc nét.
+
+---
+
+## 🌟 Điểm mới trong Phiên bản 1.9 (Font Đa Ngôn Ngữ, Font Hệ Thống & Đóng Gói MSIX)
+
+1. **Bộ Font Đa Ngôn Ngữ & Tự Động Chuyển Font Theo Ngôn Ngữ (`FontSystem`):**
+   - Bổ sung nhóm font **Noto Sans/Serif SC, JP, KR**, **Plus Jakarta Sans**, **Roboto** kèm fallback font Windows bản địa (`Microsoft YaHei`, `Yu Gothic`, `Malgun Gothic`).
+   - Tự động chuyển font giao diện và font CV hiện hành tương ứng khi đổi sang Tiếng Trung / Nhật / Hàn hoặc quay về nhóm Latin.
+2. **Chọn Font Hệ Thống Trên Máy Tính (`get_system_fonts`):**
+   - Backend Rust quét toàn bộ font cài đặt trên Windows qua Win32 GDI `EnumFontFamiliesExW`, tích hợp bộ chọn tìm kiếm nhanh trong mọi menu chọn font.
+3. **Hỗ Trợ Đóng Gói MSIX (`scripts/build-msix.ps1`):**
+   - Xuất bản gói `.msix` chuẩn Windows Desktop Bridge kèm cơ chế chuyển vùng lưu `CV_Projects/` sang `%LOCALAPPDATA%\EXP MyCV Studio` khi thư mục cài đặt chỉ đọc.
 
 ---
 

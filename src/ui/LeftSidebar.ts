@@ -1,6 +1,6 @@
 import { getLocalizedLayoutPresets } from '../systems/layout/LayoutEngine';
-import { getLocalizedThemePresets, getLocalizedFontOptions } from '../systems/theme/ThemeManager';
-import { themeManager } from '../systems/theme/ThemeManager';
+import { getLocalizedThemePresets, themeManager } from '../systems/theme/ThemeManager';
+import { fontSystem, formatSystemFontCss } from '../systems/theme/FontSystem';
 import { layoutEngine } from '../systems/layout/LayoutEngine';
 import { stateManager } from '../systems/core/StateManager';
 import { eventBus } from '../systems/core/EventBus';
@@ -59,7 +59,7 @@ export class LeftSidebar {
   private render(): void {
     const layoutPresets = getLocalizedLayoutPresets();
     const themePresets = getLocalizedThemePresets();
-    const fontOptions = getLocalizedFontOptions();
+    const currentTheme = stateManager.getProject().theme;
 
     this.element.innerHTML = `
       <div class="sidebar-top-bar">
@@ -229,19 +229,35 @@ export class LeftSidebar {
 
           <h4 class="pane-title"><i class="fa-solid fa-font"></i> ${t('sidebar.fontHeadingsTitle')}</h4>
           <select id="select-font-headings" class="pane-select">
-            ${fontOptions.map(
-              (f) =>
-                `<option value="${f.id}" ${stateManager.getProject().theme.fontHeadings.includes(f.name.split(' ')[0]) ? 'selected' : ''}>${f.name}</option>`
-            ).join('')}
+            ${fontSystem.renderFontSelectOptionsHtml(currentTheme.fontHeadings)}
           </select>
 
           <h4 class="pane-title" style="margin-top: 12px;"><i class="fa-solid fa-font"></i> ${t('sidebar.fontBodyTitle')}</h4>
           <select id="select-font-body" class="pane-select">
-            ${fontOptions.map(
-              (f) =>
-                `<option value="${f.id}" ${stateManager.getProject().theme.fontBody.includes(f.name.split(' ')[0]) ? 'selected' : ''}>${f.name}</option>`
-            ).join('')}
+            ${fontSystem.renderFontSelectOptionsHtml(currentTheme.fontBody)}
           </select>
+
+          <div class="font-system-picker">
+            <div class="font-system-input-row">
+              <input
+                type="text"
+                id="sidebar-sys-font-input"
+                class="font-system-input"
+                list="sidebar-sys-fonts-datalist"
+                placeholder="${t('font.searchSystemPlaceholder')}"
+              />
+              <button id="btn-sidebar-refresh-fonts" class="btn-font-refresh" title="${t('font.refreshSystemTooltip')}">
+                <i class="fa-solid fa-rotate"></i>
+              </button>
+            </div>
+            <datalist id="sidebar-sys-fonts-datalist">
+              ${fontSystem.renderSystemFontDatalistOptions()}
+            </datalist>
+            <div class="font-system-actions">
+              <button id="btn-sidebar-apply-heading-font" class="btn-font-apply-xs">${t('font.applyToHeadingBtn')}</button>
+              <button id="btn-sidebar-apply-body-font" class="btn-font-apply-xs">${t('font.applyToBodyBtn')}</button>
+            </div>
+          </div>
 
           <div class="divider-line"></div>
 
@@ -414,20 +430,34 @@ export class LeftSidebar {
     // Font selectors
     const selectHeading = this.element.querySelector('#select-font-headings') as HTMLSelectElement;
     selectHeading?.addEventListener('change', () => {
-      const theme = stateManager.getProject().theme;
-      theme.fontHeadings = selectHeading.value;
-      stateManager.setTheme(theme);
-      themeManager.applyTheme(theme);
-      eventBus.emit('ui:notification', { message: t('sidebar.fontHeadingsUpdated'), type: 'success' });
+      themeManager.setFontHeadings(selectHeading.value);
     });
 
     const selectBody = this.element.querySelector('#select-font-body') as HTMLSelectElement;
     selectBody?.addEventListener('change', () => {
-      const theme = stateManager.getProject().theme;
-      theme.fontBody = selectBody.value;
-      stateManager.setTheme(theme);
-      themeManager.applyTheme(theme);
-      eventBus.emit('ui:notification', { message: t('sidebar.fontBodyUpdated'), type: 'success' });
+      themeManager.setFontBody(selectBody.value);
+    });
+
+    // Quick system font picker & reload button
+    const sysFontInput = this.element.querySelector('#sidebar-sys-font-input') as HTMLInputElement;
+    this.element.querySelector('#btn-sidebar-refresh-fonts')?.addEventListener('click', async () => {
+      const fonts = await themeManager.refreshSystemFonts();
+      eventBus.emit('ui:notification', {
+        message: t('font.systemFontsRefreshed', { count: fonts.length }),
+        type: 'info',
+      });
+    });
+
+    this.element.querySelector('#btn-sidebar-apply-heading-font')?.addEventListener('click', () => {
+      const raw = sysFontInput?.value.trim();
+      if (!raw) return;
+      themeManager.setFontHeadings(formatSystemFontCss(raw));
+    });
+
+    this.element.querySelector('#btn-sidebar-apply-body-font')?.addEventListener('click', () => {
+      const raw = sysFontInput?.value.trim();
+      if (!raw) return;
+      themeManager.setFontBody(formatSystemFontCss(raw));
     });
 
     // Spacing sliders
@@ -462,6 +492,21 @@ export class LeftSidebar {
       if (this.activeTab === 'sections') {
         this.renderSectionOrderList();
       }
+    });
+
+    eventBus.on('theme:changed', ({ theme }) => {
+      const selectHeading = this.element.querySelector('#select-font-headings') as HTMLSelectElement | null;
+      const selectBody = this.element.querySelector('#select-font-body') as HTMLSelectElement | null;
+      fontSystem.syncSelectToFont(selectHeading, theme.fontHeadings);
+      fontSystem.syncSelectToFont(selectBody, theme.fontBody);
+    });
+
+    eventBus.on('state:project-loaded', () => {
+      this.render();
+    });
+
+    eventBus.on('theme:fonts-updated', () => {
+      this.render();
     });
 
     eventBus.on('i18n:language-changed', () => {

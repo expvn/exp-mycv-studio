@@ -1,8 +1,8 @@
-# 🌟 EXP MyCV Studio v1.8 - Professional CV Creator
+# 🌟 EXP MyCV Studio v1.9 - Professional CV Creator
 
 <div align="center">
 
-[![Release](https://img.shields.io/badge/Release-v1.8-blue.svg?style=for-the-badge&logo=github)](https://github.com/expvn/exp-mycv-studio/releases)
+[![Release](https://img.shields.io/badge/Release-v1.9-blue.svg?style=for-the-badge&logo=github)](https://github.com/expvn/exp-mycv-studio/releases)
 [![Tauri 2](https://img.shields.io/badge/Tauri-v2.0-FFC131?style=for-the-badge&logo=tauri&logoColor=white)](https://tauri.app/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-6.2-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -37,6 +37,19 @@ Bộ công cụ soạn thảo hiện đại lấy cảm hứng từ Figma, Micro
 <div align="center">
   <img src="Docs/images/editor-preview.png" alt="EXP MyCV Studio Workspace" width="950" style="border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.15);" />
 </div>
+
+---
+
+## 🚀 Điểm Mới Trong Phiên Bản 1.9
+
+1. **Hệ Thống Font Đa Ngôn Ngữ & Tự Động Chuyển Font Theo Ngôn Ngữ:**
+   - Bổ sung bộ font đa ngôn ngữ chuẩn quốc tế: **Plus Jakarta Sans, Roboto, Noto Sans/Serif SC (Tiếng Trung Giản thể), Noto Sans/Serif JP (Tiếng Nhật), Noto Sans/Serif KR (Tiếng Hàn)** cùng chuỗi fallback font hệ điều hành (`Microsoft YaHei`, `Yu Gothic`, `Malgun Gothic`...) giúp hiển thị đẹp cả khi ngoại tuyến.
+   - Khi chuyển đổi ngôn ngữ sang **Tiếng Trung (`zh`), Tiếng Nhật (`ja`), Tiếng Hàn (`ko`)** hoặc quay lại các ngôn ngữ Latin (`en`, `vi`, `fr`, `de`, `es`), ứng dụng tự động chuyển cả font giao diện (`--font-ui`) lẫn font chữ của CV đang thiết kế sang font tương ứng (giữ nguyên phong cách serif / sans-serif).
+2. **Trình Đọc & Chọn Font Hệ Thống Trên Máy Tính (`get_system_fonts`):**
+   - Bổ sung lệnh Rust native quét toàn bộ font chữ đã cài đặt trên Windows thông qua Win32 GDI (`EnumFontFamiliesExW`, kèm fallback Web Local Font Access).
+   - Toàn bộ danh sách chọn font trên **RibbonToolbar**, **Sidebar Trái** và **Inspector Phải** (toàn tài liệu & từng khối) đều hiển thị nhóm font đa ngôn ngữ và toàn bộ font hệ thống trên máy, đi kèm ô gõ tìm nhanh + nút tải lại danh sách font.
+3. **Đóng Gói Định Dạng Microsoft Store MSIX (`build:msix`):**
+   - Bổ sung script [scripts/build-msix.ps1](scripts/build-msix.ps1) đóng gói gói cài đặt `.msix` chuẩn Windows Desktop Bridge (`runFullTrust`) kèm cơ chế lưu dự án an toàn vào `%LOCALAPPDATA%\EXP MyCV Studio` khi chạy trong thư mục chỉ đọc (`WindowsApps`).
 
 ---
 
@@ -116,9 +129,10 @@ Bạn có thể tải ngay phiên bản hoàn chỉnh mới nhất tại mục [
 
 | Phiên bản | Định dạng | Tương thích | Link tải trực tiếp |
 | :--- | :--- | :--- | :--- |
-| **v1.8** | `Setup.exe` (NSIS Installer) | Windows 10, 11 (64-bit) | [Tải bản Cài đặt (Setup.exe)](https://github.com/expvn/exp-mycv-studio/releases/download/v1.8.0/EXP_MyCV_Studio_v1.8_Setup.exe) |
-| **v1.8** | `.msi` (Windows Installer) | Windows 10, 11 (64-bit) | [Tải bản MSI](https://github.com/expvn/exp-mycv-studio/releases/download/v1.8.0/EXP_MyCV_Studio_v1.8.msi) |
-| **v1.8** | `.exe` (Portable) | Windows 10, 11 (64-bit) | [Tải bản Portable](https://github.com/expvn/exp-mycv-studio/releases/download/v1.8.0/EXP_MyCV_Studio_v1.8.exe) |
+| **v1.9** | `.msix` (Microsoft Store / MSIX) | Windows 10, 11 (64-bit) | [Tải bản MSIX](https://github.com/expvn/exp-mycv-studio/releases/download/v1.9.0/EXP_MyCV_Studio_v1.9.msix) |
+| **v1.9** | `Setup.exe` (NSIS Installer) | Windows 10, 11 (64-bit) | [Tải bản Cài đặt (Setup.exe)](https://github.com/expvn/exp-mycv-studio/releases/download/v1.9.0/EXP_MyCV_Studio_v1.9_Setup.exe) |
+| **v1.9** | `.msi` (Windows Installer) | Windows 10, 11 (64-bit) | [Tải bản MSI](https://github.com/expvn/exp-mycv-studio/releases/download/v1.9.0/EXP_MyCV_Studio_v1.9.msi) |
+| **v1.9** | `.exe` (Portable) | Windows 10, 11 (64-bit) | [Tải bản Portable](https://github.com/expvn/exp-mycv-studio/releases/download/v1.9.0/EXP_MyCV_Studio_v1.9.exe) |
 
 ---
 
@@ -156,8 +170,9 @@ Bạn có thể tải ngay phiên bản hoàn chỉnh mới nhất tại mục [
 5. **Đóng gói phiên bản Desktop hoàn chỉnh:**
    ```bash
    npm run build:app
+   npm run build:msix
    ```
-   Bộ cài đặt sẽ được tạo tự động tại thư mục `src-tauri/target/release/bundle/`.
+   Bộ cài đặt `.exe` / `.msi` sẽ được tạo tại `src-tauri/target/release/bundle/`, và gói `.msix` sẽ được đóng gói vào thư mục `release/`.
 
 ---
 

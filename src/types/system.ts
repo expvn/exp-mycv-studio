@@ -52,6 +52,7 @@ export type SystemEventMap = {
   'theme:custom-color': { color: string };
   'theme:font-headings': { font: string };
   'theme:font-body': { font: string };
+  'theme:fonts-updated': { systemFontsCount: number };
   
   // Tool events
   'tool:active-changed': { tool: string };

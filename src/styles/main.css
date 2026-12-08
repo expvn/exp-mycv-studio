@@ -16,6 +16,7 @@
   /* Fonts */
   --font-headings: 'Playfair Display', serif;
   --font-body: 'Be Vietnam Pro', sans-serif;
+  --font-ui: 'Inter', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
   /* Spacing */
   --spacing-line-height: 1.45;
@@ -40,12 +41,38 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-ui);
   color: var(--ui-text);
   background-color: #0F172A;
   height: 100vh;
   overflow: hidden;
   user-select: none;
+}
+
+.app-topbar,
+.app-ribbon,
+.app-left-sidebar,
+.app-right-inspector,
+.modal-dialog {
+  font-family: var(--font-ui);
+}
+
+.app-topbar button,
+.app-topbar select,
+.app-ribbon button,
+.app-ribbon select,
+.app-ribbon input,
+.app-left-sidebar button,
+.app-left-sidebar select,
+.app-left-sidebar input,
+.app-right-inspector button,
+.app-right-inspector select,
+.app-right-inspector input,
+.app-right-inspector textarea,
+.modal-dialog button,
+.modal-dialog select,
+.modal-dialog input {
+  font-family: inherit;
 }
 
 /* App Master Layout */
@@ -4623,4 +4650,90 @@ body.is-flow-dragging-active * {
   padding: 4px 6px;
   font-size: 12px;
   min-width: 108px;
+}
+
+/* ============================================================================
+   v1.9.0: SYSTEM FONT PICKER & MULTILINGUAL FONT STYLES
+   ============================================================================ */
+.font-system-picker {
+  margin-top: 8px;
+  padding: 8px;
+  background: var(--ui-bg-subtle);
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+}
+
+.font-system-input-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.font-system-input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  border: 1px solid #CBD5E1;
+  border-radius: 5px;
+  background: #FFFFFF;
+  color: var(--ui-text);
+  outline: none;
+}
+
+.font-system-input:focus {
+  border-color: var(--ui-primary);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+.btn-font-refresh {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #CBD5E1;
+  border-radius: 5px;
+  background: #FFFFFF;
+  color: #475569;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 11px;
+  transition: all 0.15s ease;
+}
+
+.btn-font-refresh:hover {
+  border-color: var(--ui-primary);
+  color: var(--ui-primary);
+  background: #EFF6FF;
+}
+
+.font-system-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.btn-font-apply-xs {
+  flex: 1;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid #CBD5E1;
+  border-radius: 4px;
+  background: #FFFFFF;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-font-apply-xs:hover {
+  border-color: var(--ui-primary);
+  color: var(--ui-primary);
+  background: #EFF6FF;
+}
+
+.ribbon-select {
+  max-width: 140px;
 }
