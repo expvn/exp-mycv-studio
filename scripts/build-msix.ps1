@@ -1,7 +1,7 @@
 param(
   [string]$PackageName = "EXP.MyCVStudio",
-  [string]$Publisher = "CN=EXP Studio",
-  [string]$PublisherDisplayName = "EXP Studio",
+  [string]$Publisher = "CN=EXPVN",
+  [string]$PublisherDisplayName = "EXPVN",
   [string]$DisplayName = "EXP MyCV Studio",
   [switch]$SelfSign
 )

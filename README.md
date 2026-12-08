@@ -1,8 +1,8 @@
-# 🌟 EXP MyCV Studio v1.9 - Professional CV Creator
+# 🌟 EXP MyCV Studio v1.9.1 - Professional CV Creator
 
 <div align="center">
 
-[![Release](https://img.shields.io/badge/Release-v1.9-blue.svg?style=for-the-badge&logo=github)](https://github.com/expvn/exp-mycv-studio/releases)
+[![Release](https://img.shields.io/badge/Release-v1.9.1-blue.svg?style=for-the-badge&logo=github)](https://github.com/expvn/exp-mycv-studio/releases)
 [![Tauri 2](https://img.shields.io/badge/Tauri-v2.0-FFC131?style=for-the-badge&logo=tauri&logoColor=white)](https://tauri.app/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-6.2-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -37,6 +37,13 @@ Bộ công cụ soạn thảo hiện đại lấy cảm hứng từ Figma, Micro
 <div align="center">
   <img src="Docs/images/editor-preview.png" alt="EXP MyCV Studio Workspace" width="950" style="border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.15);" />
 </div>
+
+---
+
+## 🚀 Điểm Mới Trong Phiên Bản 1.9.1
+
+- Cập nhật `PublisherDisplayName` trong `AppxManifest.xml` khớp với Partner Center (`EXPVN`) cho gói **MSIX**.
+- Giữ nguyên toàn bộ tính năng đa ngôn ngữ, tự động đổi font theo ngôn ngữ và chọn font hệ thống của bản 1.9.
 
 ---
 
@@ -129,10 +136,10 @@ Bạn có thể tải ngay phiên bản hoàn chỉnh mới nhất tại mục [
 
 | Phiên bản | Định dạng | Tương thích | Link tải trực tiếp |
 | :--- | :--- | :--- | :--- |
-| **v1.9** | `.msix` (Microsoft Store / MSIX) | Windows 10, 11 (64-bit) | [Tải bản MSIX](https://github.com/expvn/exp-mycv-studio/releases/download/v1.9.0/EXP_MyCV_Studio_v1.9.msix) |
-| **v1.9** | `Setup.exe` (NSIS Installer) | Windows 10, 11 (64-bit) | [Tải bản Cài đặt (Setup.exe)](https://github.com/expvn/exp-mycv-studio/releases/download/v1.9.0/EXP_MyCV_Studio_v1.9_Setup.exe) |
-| **v1.9** | `.msi` (Windows Installer) | Windows 10, 11 (64-bit) | [Tải bản MSI](https://github.com/expvn/exp-mycv-studio/releases/download/v1.9.0/EXP_MyCV_Studio_v1.9.msi) |
-| **v1.9** | `.exe` (Portable) | Windows 10, 11 (64-bit) | [Tải bản Portable](https://github.com/expvn/exp-mycv-studio/releases/download/v1.9.0/EXP_MyCV_Studio_v1.9.exe) |
+| **v1.9.1** | `.msix` (Microsoft Store / MSIX) | Windows 10, 11 (64-bit) | [Tải bản MSIX](https://github.com/expvn/exp-mycv-studio/releases/download/v1.9.1/EXP_MyCV_Studio_v1.9.1.msix) |
+| **v1.9.1** | `Setup.exe` (NSIS Installer) | Windows 10, 11 (64-bit) | [Tải bản Cài đặt (Setup.exe)](https://github.com/expvn/exp-mycv-studio/releases/download/v1.9.1/EXP_MyCV_Studio_v1.9.1_Setup.exe) |
+| **v1.9.1** | `.msi` (Windows Installer) | Windows 10, 11 (64-bit) | [Tải bản MSI](https://github.com/expvn/exp-mycv-studio/releases/download/v1.9.1/EXP_MyCV_Studio_v1.9.1.msi) |
+| **v1.9.1** | `.exe` (Portable) | Windows 10, 11 (64-bit) | [Tải bản Portable](https://github.com/expvn/exp-mycv-studio/releases/download/v1.9.1/EXP_MyCV_Studio_v1.9.1.exe) |
 
 ---
 

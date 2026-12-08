@@ -1,6 +1,6 @@
 {
   "name": "exp-mycv-studio",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "EXP MyCV Studio - Professional Desktop CV Creator built with Tauri & System of Systems Architecture",
   "private": true,
   "type": "module",
